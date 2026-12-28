@@ -95,9 +95,7 @@ internal static class WindowBehaviour
     {
         // Older Windows versions do not support it
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
-        {
             return;
-        }
 
         nint windowHandle = (nint)Raylib.GetWindowHandle();
         int cornerPreference = DwmRoundCornerPreference;

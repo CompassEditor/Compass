@@ -1,4 +1,6 @@
+using System.IO.Compression;
 using Compass.Config;
+using Compass.Extensions;
 using Compass.Scripting;
 using Compass.UI;
 using Raylib_cs;
@@ -22,15 +24,14 @@ public static class AssetLoader
 
     // Lazy so a page is decoded only once
     private static Dictionary<string, Lazy<Image>> AtlasImages { get; } = new();
-
+    private const string ExtensionFolder = "Ext";
     public static async Task LoadEverything()
     {
+        ExtensionLoader.LoadFolder(ExtensionFolder);
         LoadVanillaAssets(EditorConfig.Instance!.CelesteRoot!);
         LoadLoennBase();
 
         await IndexEverything();
-
-        await Task.Delay(2000);
     }
 
     public static void LoadVanillaAssets(string celesteRoot)
@@ -173,7 +174,6 @@ public static class AssetLoader
 
     public static void LoadLuaFolder(string path)
     {
-        Console.WriteLine($"Loading folder: {path}");
         // I doubt anybody would have a big enough folder for an IEnumerable, but who cares :)
         // "future-proofing", they say...
         IEnumerable<string> files = Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories);
@@ -182,8 +182,6 @@ public static class AssetLoader
         {
             if (Path.GetExtension(file) != ".lua")
                 continue;
-
-            Console.WriteLine($"Loading: {file}");
 
             // Gets cached anyways
             new Script(File.ReadAllText(file));
@@ -205,7 +203,15 @@ public static class AssetLoader
 
         foreach (string mod in packagedMods)
         {
+            using ZipArchive archive = ZipFile.OpenRead(mod);
 
+            List<string> items = archive.Entries
+                .Where(entry => !string.IsNullOrEmpty(entry.Name))
+                .Select(entry => entry.FullName)
+                .ToList();
+
+            // foreach (var item in items)
+            //     Console.WriteLine(item);
         }
     }
 }

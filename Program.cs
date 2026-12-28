@@ -1,12 +1,8 @@
-﻿using System.Diagnostics;
-using System.Numerics;
+﻿using System.Numerics;
 using System.Reflection;
-using System.Runtime;
 using Compass.Config;
-using Compass.MapEditor;
 using Compass.UI;
 using Compass.Windows;
-using NativeFileDialogSharp;
 using Raylib_cs;
 
 namespace Compass;
@@ -31,6 +27,8 @@ public static class Program
 
     public static bool FirstTimeUser = false;
 
+    public static Mode? ActiveMode;
+
     public static void Main(string[] args)
     {
         string data;
@@ -52,33 +50,20 @@ public static class Program
         CreateWindow(ScreenWidth, ScreenHeight);
 
         if (FirstTimeUser)
+            GoToMode<Setup>();
+        else
+            GoToMode<Greeter>();
+
+        while (true)
         {
-            UIBuild.BuildSetup();
-            RunSetup();
-            EditorConfig.Instance?.Write();
+            ActiveMode?.Tick();
         }
-
-        UIBuild.BuildGreeter();
-        RunGreeter();
-
-        // Be a tidy kiwi
-        Raylib.UnloadFont(Font);
-        Raylib.UnloadFont(LargeFont);
-
-        Raylib.CloseWindow();
-
-        CreateWindow(1280, 720, true);
-
-        unsafe { WindowBehaviour.Install((nint)Raylib.GetWindowHandle()); }
-
-        if (!IsHypr())
-            Raylib.MaximizeWindow();
-
-        UIBuild.BuildEssentials();
-        Run();
     }
 
-    private static void CreateWindow(int width, int height, bool resizeable = false)
+    public static void GoToMode<ModeType>() where ModeType : Mode =>
+        ActiveMode = Activator.CreateInstance<ModeType>();
+
+    public static void CreateWindow(int width, int height, bool resizeable = false)
     {
         if (resizeable)
             Raylib.SetConfigFlags(ConfigFlags.Msaa4xHint | ConfigFlags.UndecoratedWindow | ConfigFlags.ResizableWindow);
@@ -101,158 +86,19 @@ public static class Program
         Raylib.SetTextureFilter(LargeFont.Texture, TextureFilter.Bilinear);
     }
 
-    public static void RunSetup()
+    public static void SetToastPositionToCorner()
     {
-        Scene.GetShaderUniforms();
-
-        while (EditorConfig.Instance?.CelesteRoot == null)
+        Vector2 toastPos = new()
         {
-            Input.Reset();
-
-            Interactive.Root?.Update();
-            Raylib.BeginDrawing();
-
-            Scene.SetUniformsToDefault();
-            Scene.DrawDefaultBG();
-
-            Interactive.Root?.Render();
-
-            SetToastPositionToCorner();
-
-            Toast.UpdateToasts();
-            Toast.RenderToasts();
-
-            Raylib.EndDrawing();
-
-            Input.ApplyMouseCursor();
-        }
-    }
-
-    private static void SetToastPositionToCorner()
-    {
-        Vector2 toastPos = new();
-        toastPos.Y = Raylib.GetScreenHeight() - 6;
-        toastPos.X = 6;
+            Y = Raylib.GetScreenHeight() - 6,
+            X = 6
+        };
         Toast.ToastPosition = toastPos;
     }
 
-    public static Task? LoadingTask;
     public static void RunGreeter()
     {
-        SetToastPositionToCorner(); // Set the toast position early since AssetLoader can make toasts
-        LoadingTask = Task.Run(() => AssetLoader.LoadEverything());
-
         Scene.GetShaderUniforms();
-        while (LoadingTask is { IsCompleted: false })
-        {
-            Input.Reset();
-
-            Interactive.Root?.Update();
-            Raylib.BeginDrawing();
-
-            Scene.SetUniformsToDefault();
-            Scene.DrawDefaultBG();
-
-            Interactive.Root?.Render();
-            DrawBusy(0);
-
-            Toast.UpdateToasts();
-            Toast.RenderToasts();
-
-            Raylib.EndDrawing();
-
-            Input.ApplyMouseCursor();
-        }
-    }
-
-    public static void Run()
-    {
-        Scene.GetShaderUniforms();
-        while (!Raylib.WindowShouldClose())
-        {
-            if (!IsHypr())
-                UpdateWindowResize();
-
-            Input.Reset();
-
-            // Mostly temporary, will clean up later
-
-            if (Raylib.IsKeyPressed(KeyboardKey.O) && Raylib.IsKeyDown(KeyboardKey.LeftControl))
-                OpenFile();
-
-            if (Raylib.IsKeyPressed(KeyboardKey.W) && Raylib.IsKeyDown(KeyboardKey.LeftControl))
-            {
-                Tab tab = Tabs[SelectedTab];
-                tab.Scene?.Destroy();
-                tab.Parent?.Children.Remove(Tabs[SelectedTab]);
-
-                Tabs.Remove(tab);
-
-                GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
-                GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
-            }
-
-            if (Raylib.IsKeyPressed(KeyboardKey.F5) && Raylib.IsKeyDown(KeyboardKey.LeftControl))
-            {
-                string executable = Environment.ProcessPath!;
-                Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true });
-                Environment.Exit(0);
-            }
-
-            if (Tabs.Count == 0)
-            {
-                Tab tab = TabBar.Instance!.NewTab();
-                BlankScene scene = new(tab);
-                Tabs.Add(tab);
-            }
-
-            if (Tabs.Count <= SelectedTab)
-                SelectedTab = 0; // fallback, in case something goes horribly wrong! (blame Dax's shoddy programming)
-
-            Interactive.Root?.Update();
-            Scene.SetUniformsToDefault();
-            Tabs[SelectedTab].UpdateScene();
-            Raylib.BeginDrawing();
-
-            Tabs[SelectedTab].RenderScene();
-            Interactive.Root?.Render();
-
-            SetToastPositionToSidebar();
-
-            Toast.UpdateToasts();
-            Toast.RenderToasts();
-
-#if DEBUG
-            int fpsPadding = 6;
-            Raylib.DrawFPS(SideBar.BarWidth + ActionBar.BarWidth + fpsPadding, TabBar.BarHeight + TabBar.BarPadding + fpsPadding);
-#endif
-            Raylib.EndDrawing();
-
-            Input.ApplyMouseCursor();
-        }
-    }
-
-    private static void SetToastPositionToSidebar()
-    {
-        Vector2 toastPos = new();
-        toastPos.Y = Raylib.GetScreenHeight() - 6;
-        toastPos.X = 6 + SideBar.BarWidth + ActionBar.BarWidth;
-        Toast.ToastPosition = toastPos;
-    }
-
-    private static void OpenFile()
-    {
-        DialogResult result = Dialog.FileOpen();
-        if (!result.IsOk)
-            return;
-
-        string path = result.Path;
-
-        Tab tab = TabBar.Instance!.NewTab();
-        new MapScene(tab, path);
-        Tabs.Add(tab);
-
-        SelectedTab = Tabs.IndexOf(tab);
     }
 
     public static bool IsHypr()
@@ -271,7 +117,7 @@ public static class Program
     private static bool IsResizingTop;
     private static Vector2 LastResizeMousePosition;
 
-    private static void UpdateWindowResize()
+    public static void UpdateWindowResize()
     {
         if (Raylib.IsWindowMaximized())
             return; // The window would be scaleable even in fullscreen otherwise
