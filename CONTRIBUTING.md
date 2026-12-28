@@ -29,7 +29,7 @@ dotnet build # For building
 dotnet run # For building and running
 ```
 
-# Style guide
+## Style guide
 
 - `PascalCase` for types and namespaces
 - Use descriptive names for methods and properties (I'll let you get away with `i` in a for loop though)
