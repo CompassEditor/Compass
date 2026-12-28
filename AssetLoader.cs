@@ -27,7 +27,10 @@ public static class AssetLoader
     private const string ExtensionFolder = "Ext";
     public static async Task LoadEverything()
     {
+#if DEBUG
         ExtensionLoader.LoadFolder(ExtensionFolder);
+#endif
+
         LoadVanillaAssets(EditorConfig.Instance!.CelesteRoot!);
         LoadLoennBase();
 

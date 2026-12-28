@@ -7,7 +7,7 @@ namespace Compass.Extensions;
 public static class ExtensionLoader
 {
     private const string Config = "compass.xml";
-    private const string MODULE = "MODULES";
+    private const string MODULE = "EXTENSIONS";
 
     private static readonly XmlSerializer Serializer = CreateSerializer();
 
