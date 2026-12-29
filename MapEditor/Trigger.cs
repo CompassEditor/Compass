@@ -5,7 +5,6 @@ namespace Compass.MapEditor;
 
 public class Trigger : Object
 {
-    public Vector2 Dimensions = new(8);
     public static readonly Color DefaultColour = new(20, 160, 110, 40);
     private Vector2? TextSize;
 

@@ -3,7 +3,6 @@ namespace Compass.MapEditor.Tools;
 public class PlacementTool : Tool
 {
     public override string Name => "Placement";
-    public override bool HandlesSelection => true;
 
     public override List<ToolChoice> GetChoices() =>
         new();

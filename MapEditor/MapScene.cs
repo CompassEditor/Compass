@@ -25,6 +25,8 @@ public class MapScene : Scene
     public Tool? ActiveTool;
     public List<Tool> Tools = new();
     public event Action? ActiveToolChanged;
+
+    public List<Object> SelectedObjects = new();
     public bool AllowsSelection =>
         ActiveTool?.HandlesSelection ?? true;
 
@@ -201,7 +203,7 @@ public class MapScene : Scene
     {
         Vector2 mouseWorldPosition = Raylib.GetScreenToWorld2D(Raylib.GetMousePosition(), CameraWrapper.Camera);
 
-        if (Input.IsMouseButtonPressed(MouseButton.Left) && !Input.IsMouseButtonDown(MouseButton.Right))
+        if (Input.IsMouseButtonPressed(MouseButton.Left) && !Input.IsMouseButtonDown(MouseButton.Right) && AllowsSelection)
         {
             TrySelectingRegion = true;
             SelectRegionStart = mouseWorldPosition;
@@ -217,7 +219,32 @@ public class MapScene : Scene
         }
 
         if (SelectingRegion)
+        {
             SelectRegionEnd = Vector2.Lerp(SelectRegionEnd, mouseWorldPosition, Raylib.GetFrameTime() * 60);
+
+            Rectangle rect = new()
+            {
+                X = MathF.Min(SelectRegionStart.X, SelectRegionEnd.X),
+                Y = MathF.Min(SelectRegionStart.Y, SelectRegionEnd.Y),
+                Width = MathF.Abs(SelectRegionEnd.X - SelectRegionStart.X),
+                Height = MathF.Abs(SelectRegionEnd.Y - SelectRegionStart.Y)
+            };
+
+            foreach (Room room in ActiveRooms)
+            {
+                Rectangle rect2 = rect;
+                rect2.X -= room.Position.X;
+                rect2.Y -= room.Position.Y;
+
+                foreach (Object obj in room.Objects)
+                {
+                    if (obj is TileGrid)
+                        continue;
+
+                    obj.Selected = Raylib.CheckCollisionRecs(rect2, obj.SelectionBounds);
+                }
+            }
+        }
 
         // Should happen regardless if input is consumed or not
         if (Raylib.IsMouseButtonReleased(MouseButton.Left))

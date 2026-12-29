@@ -121,33 +121,66 @@ public abstract class ShapeTool : Tool
         }
     }
 
+    private readonly List<Rectangle> PreviewStrips = new();
+    private (TilePosition Start, TilePosition End, bool Filled)? PreviewKey;
+
     public override void RenderPreview()
     {
         if (DragRooms.Count == 0)
             return;
 
-        List<TilePosition> worldTiles = GetShapeTiles(DragStart, DragEnd, Scene.TileSettings.IsFilled).ToList();
+        RefreshPreviewStrips();
 
-        foreach (Room room in DragRooms)
-            DrawRoomPreview(room, worldTiles);
-    }
-
-    private static void DrawRoomPreview(Room room, List<TilePosition> worldTiles)
-    {
         Color previewColour = Theme.Instance.Text;
         previewColour.A = 60;
 
+        foreach (Rectangle strip in PreviewStrips)
+            Raylib.DrawRectangleRec(strip, previewColour);
+    }
+
+    private void RefreshPreviewStrips()
+    {
+        var currentKey = (DragStart, DragEnd, Scene.TileSettings.IsFilled);
+        if (PreviewKey == currentKey)
+            return;
+
+        PreviewKey = currentKey;
+        PreviewStrips.Clear();
+
+        List<TilePosition> worldTiles = GetShapeTiles(DragStart, DragEnd, Scene.TileSettings.IsFilled).ToList();
+
+        foreach (Room room in DragRooms)
+            AddRoomStrips(room, worldTiles);
+    }
+
+    private void AddRoomStrips(Room room, List<TilePosition> worldTiles)
+    {
+        TilePosition? previousTile = null;
+
         foreach (TilePosition tile in ClipToRoom(room, worldTiles))
         {
+            bool continueStrip = previousTile is TilePosition previous && tile.Y == previous.Y && tile.X == previous.X + 1;
+            previousTile = tile;
+
+            if (continueStrip)
+            {
+                Rectangle strip = PreviewStrips[^1];
+                strip.Width += TileGrid.TileSize;
+                PreviewStrips[^1] = strip;
+                continue;
+            }
+
             Vector2 position = room.Position + new Vector2(tile.X, tile.Y) * TileGrid.TileSize;
-            Raylib.DrawRectangleV(position, new Vector2(TileGrid.TileSize), previewColour);
+            PreviewStrips.Add(new Rectangle(position.X, position.Y, TileGrid.TileSize, TileGrid.TileSize));
         }
     }
 
     public override List<ToolChoice> GetChoices()
     {
-        List<ToolChoice> choices = new();
-        choices.Add(new ToolChoice("Air", "0"));
+        List<ToolChoice> choices = new()
+        {
+            new ToolChoice("Air", "0")
+        };
 
         IEnumerable<GetTilesetInfos> tilesets = Scene.GetTilesetInfos(TileGrid.Layer.Foreground);
 
