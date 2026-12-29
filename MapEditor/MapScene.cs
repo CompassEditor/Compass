@@ -220,7 +220,7 @@ public class MapScene : Scene
 
         if (SelectingRegion)
         {
-            SelectRegionEnd = Vector2.Lerp(SelectRegionEnd, mouseWorldPosition, Raylib.GetFrameTime() * 60);
+            SelectRegionEnd = Vector2.Lerp(SelectRegionEnd, mouseWorldPosition, float.Clamp(Raylib.GetFrameTime() * 60, 0, 1));
 
             Rectangle rect = new()
             {

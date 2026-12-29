@@ -27,4 +27,15 @@ public struct DVector2
 
     public static explicit operator Vector2(DVector2 vector) =>
         new((float)vector.X, (float)vector.Y);
+
+    // Clamped lerp
+    public static DVector2 CLerp(DVector2 first, DVector2 second, float lerp)
+    {
+        float clampedLerp = float.Clamp(lerp, 0, 1);
+
+        return new DVector2(
+            double.Lerp(first.X, second.X, clampedLerp),
+            double.Lerp(first.Y, second.Y, clampedLerp)
+        );
+    }
 }

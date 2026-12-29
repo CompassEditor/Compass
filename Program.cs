@@ -81,9 +81,10 @@ public static class Program
 
         WindowBehaviour.EnableRoundedCorners();
 
-        SmallFont = Raylib.LoadFontEx(Path.Combine(AppContext.BaseDirectory, "resources", "Lexend-Regular.ttf"), SmallFontSize, null, 0);
-        Font = Raylib.LoadFontEx(Path.Combine(AppContext.BaseDirectory, "resources", "Lexend-Regular.ttf"), FontSize, null, 0);
-        LargeFont = Raylib.LoadFontEx(Path.Combine(AppContext.BaseDirectory, "resources", "Lexend-Regular.ttf"), LargeFontSize, null, 0);
+        string fontPath = Path.Combine(AppContext.BaseDirectory, "resources", "Lexend-Regular.ttf");
+        SmallFont = Raylib.LoadFontEx(fontPath, SmallFontSize, null, 0);
+        Font = Raylib.LoadFontEx(fontPath, FontSize, null, 0);
+        LargeFont = Raylib.LoadFontEx(fontPath, LargeFontSize, null, 0);
 
         Raylib.SetTextureFilter(Font.Texture, TextureFilter.Bilinear);
         Raylib.SetTextureFilter(LargeFont.Texture, TextureFilter.Bilinear);

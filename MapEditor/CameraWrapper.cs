@@ -15,23 +15,33 @@ public class CameraWrapper
 
     private bool Panning = false;
     private bool TryPanning = false;
-    private static readonly float MinimumZoom = float.Pow(1.35f, -20f);
-    private static readonly float MaximumZoom = float.Pow(1.35f, 16f);
+    private const int MinimumZoom = -16;
+    private const int MaximumZoom = 14;
+    private const float ScrollStep = 1.5f;
     private Vector2 MousePosOnPan;
+    private float Scroll = 1;
+    private float TargetScroll = 1;
 
     public void Update(MapScene parent)
     {
         Vector2 screenCenter = Raylib.GetScreenCenter();
+        Camera.Offset = screenCenter;
 
-        int scroll = System.Math.Sign(Input.GetMouseWheelMove());
+        float scroll = Input.GetMouseWheelMove();
 
-        if (scroll == 1)
-            Camera.Zoom *= 1.35f;
-        if (scroll == -1)
-            Camera.Zoom /= 1.35f;
+        float previousZoom = Camera.Zoom;
 
-        Camera.Zoom = float.Clamp(Camera.Zoom, MinimumZoom, MaximumZoom);
+        TargetScroll = float.Clamp(TargetScroll + scroll, MinimumZoom, MaximumZoom);
+        Scroll = float.Lerp(Scroll, TargetScroll, float.Clamp(Raylib.GetFrameTime() * 30, 0, 1));
+        Camera.Zoom = float.Pow(ScrollStep, Scroll);
 
+        if (!Panning)
+        {
+            Vector2 mouseFromCenter = Raylib.GetMousePosition() - screenCenter;
+            DVector2 zoomOffset = mouseFromCenter * (1f / previousZoom - 1f / Camera.Zoom);
+            Target += zoomOffset;
+            Camera.Target = (Vector2)Target;
+        }
         Camera.Offset = screenCenter;
 
         if (Input.IsMouseButtonPressed(MouseButton.Right))
@@ -61,7 +71,7 @@ public class CameraWrapper
         if (Panning)
         {
             // Should be using double vectors, since large maps (such as 9D) can start to have a jittery camera otherwise
-            DVector2 offset = -Raylib.GetMouseDelta() / Camera.Zoom * 1.5f;
+            DVector2 offset = -Raylib.GetMouseDelta() / Camera.Zoom * 2f;
             Target += offset;
             Camera.Target = (Vector2)Target;
             Raylib.SetMousePosition((int)MousePosOnPan.X, (int)MousePosOnPan.Y);

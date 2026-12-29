@@ -17,6 +17,23 @@ public class Trigger : Object
         Raylib.DrawRectangleLinesEx(rect, 1, DefaultColour);
 
         DrawText(rect);
+
+        if (Selected)
+        {
+            float zoom = 1 / Parent.Parent.CameraWrapper.Camera.Zoom;
+            Color fill = Theme.Instance.Accent;
+            fill.A = 60;
+
+            Rectangle outline = new()
+            {
+                X = rect.X - zoom,
+                Y = rect.Y - zoom,
+                Width = rect.Width + (zoom * 2),
+                Height = rect.Height + (zoom * 2),
+            };
+            Raylib.DrawRectangleLinesEx(outline, zoom, Theme.Instance.Accent);
+            Raylib.DrawRectangleRec(rect, fill);
+        }
     }
 
     private Rectangle MakeRectangle() =>
