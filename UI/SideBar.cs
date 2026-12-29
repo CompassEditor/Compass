@@ -46,8 +46,8 @@ public class SideBar : Interactive
     }
     public override void Render()
     {
-        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, (int)Scale.X, (int)Scale.Y, BaseColour);
-        Raylib.DrawRectangle((int)(Position.X + Scale.X), (int)Position.Y, 1, (int)Scale.Y, OutlineColour);
+        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, (int)Scale.X, (int)Scale.Y, Theme.Instance.Base);
+        Raylib.DrawRectangle((int)(Position.X + Scale.X), (int)Position.Y, 1, (int)Scale.Y, Theme.Instance.Outline);
 
         base.Render();
     }

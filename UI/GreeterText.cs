@@ -32,8 +32,8 @@ public class GreeterText : Interactive
         Vector2 titlePosition = Raylib.GetScreenCenter() - (TitleSize / 2) - new Vector2(0, VerticalOffset);
         Vector2 footerPosition = Raylib.GetScreenCenter() - (FooterSize / 2) + new Vector2(0, VerticalOffset);
 
-        Raylib.DrawTextEx(Program.LargeFont, Title, titlePosition, Program.LargeFontSize, Program.FontSpacing, Color.White);
-        Raylib.DrawTextEx(Program.LargeFont, Footer, footerPosition, Program.LargeFontSize * FooterScale, Program.FontSpacing, Color.White);
+        Raylib.DrawTextEx(Program.LargeFont, Title, titlePosition, Program.LargeFontSize, Program.FontSpacing, Theme.Instance.Text);
+        Raylib.DrawTextEx(Program.LargeFont, Footer, footerPosition, Program.LargeFontSize * FooterScale, Program.FontSpacing, Theme.Instance.Text);
         base.Render();
     }
 }

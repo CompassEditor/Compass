@@ -7,7 +7,7 @@ public class VersionNumber : Interactive
 {
     public override void Render()
     {
-        Raylib.DrawTextEx(Program.Font, $"Version: {Program.Version}", new Vector2(10), Program.FontSize, 0f, Color.Gray);
+        Raylib.DrawTextEx(Program.Font, $"Version: {Program.Version}", new Vector2(10), Program.FontSize, 0f, Theme.Instance.DarkText);
         base.Render();
     }
 }

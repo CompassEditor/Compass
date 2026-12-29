@@ -14,7 +14,7 @@ public class Setup : Mode
     public override void Update()
     {
         Interactive.Root?.Update();
-        if (EditorConfig.Instance?.CelesteRoot == null)
+        if (EditorConfig.Instance?.CelesteRoot != null)
             EndMode();
     }
 

@@ -42,7 +42,7 @@ public class Trigger : Object
         );
         Vector2 shadow = center + new Vector2(0, 0.4f);
 
-        if (ShouldCull(center))
+        if (ShouldCull(center, textSize))
             return;
 
         float zoom = Parent.Parent.CameraWrapper.Camera.Zoom;
@@ -64,19 +64,19 @@ public class Trigger : Object
         };
 
         if (zoom > 1)
-            Raylib.DrawTextEx(font, Self.__name, shadow, 5, 0.12f, new Color(0, 0, 0, 80));
+            Raylib.DrawTextEx(font, Self.__name, shadow, 5, 0.12f, new Color(0, 0, 0, 120));
 
         Raylib.DrawTextEx(font, Self.__name, center, 5, 0.12f, Color.White);
     }
 
-    private bool ShouldCull(Vector2 textCenter)
+    private bool ShouldCull(Vector2 textCenter, Vector2 textSize)
     {
         Rectangle textArea = new()
         {
             X = textCenter.X,
             Y = textCenter.Y,
-            Width = textCenter.X,
-            Height = textCenter.Y,
+            Width = textSize.X,
+            Height = textSize.Y,
         };
 
         // Don't render the text if it's offscreen. It squeezes out a few more frames, especially in trigger-heavy rooms

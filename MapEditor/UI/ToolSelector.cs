@@ -76,8 +76,8 @@ public class ToolSelector : Interactive
             Height = Scale.Y
         };
 
-        Raylib.DrawRectangleRec(rect, BaseColour);
-        Raylib.DrawRectangleRec(line, OutlineColour);
+        Raylib.DrawRectangleRec(rect, Theme.Instance.Base);
+        Raylib.DrawRectangleRec(line, Theme.Instance.Outline);
 
         DrawOptions();
 
@@ -109,7 +109,7 @@ public class ToolSelector : Interactive
             position - new Vector2(0, textOffset),
             Program.FontSize,
             Program.FontSpacing,
-            Color.White
+            Theme.Instance.Text
         );
 
         if (isActive || HoverIndex == index)
@@ -123,7 +123,7 @@ public class ToolSelector : Interactive
             Height = 1
         };
 
-        Raylib.DrawRectangleRec(outlineRectangle, OutlineColour);
+        Raylib.DrawRectangleRec(outlineRectangle, Theme.Instance.Outline);
     }
 
     private void DrawOptionBG(ToolChoice choice, Vector2 position, int lineHeight, bool isActive)
@@ -136,7 +136,7 @@ public class ToolSelector : Interactive
             Height = lineHeight
         };
 
-        Raylib.DrawRectangleRec(bg, LightSurfaceColour);
+        Raylib.DrawRectangleRec(bg, Theme.Instance.LightSurface);
 
         if (!isActive)
             return;
@@ -144,7 +144,7 @@ public class ToolSelector : Interactive
         Raylib.DrawLineEx(
             new Vector2(bg.X, bg.Y),
             new Vector2(bg.X, bg.Y + bg.Height),
-            2, new Color(30, 191, 255)
+            2, Theme.Instance.Accent
         );
     }
 }

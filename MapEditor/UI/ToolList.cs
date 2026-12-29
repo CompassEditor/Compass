@@ -59,8 +59,8 @@ public class ToolList : Interactive
 
         Rectangle rect = MakeRectangle();
 
-        Raylib.DrawRectangleRec(rect, SurfaceColour);
-        Raylib.DrawRectangleLinesEx(rect, 1f, OutlineColour);
+        Raylib.DrawRectangleRec(rect, Theme.Instance.Surface);
+        Raylib.DrawRectangleLinesEx(rect, 1f, Theme.Instance.Outline);
 
         Vector2 position = Position + new Vector2(Padding);
 
@@ -85,7 +85,7 @@ public class ToolList : Interactive
         Vector2 center = position - new Vector2(Padding) + new Vector2(lineHeight / 2f);
         Vector2 scaledSize = new Vector2(Rect.Width, Rect.Height) * imageSize;
 
-        Raylib.DrawTextureEx(Rect, center - scaledSize / 2, 0, imageSize, Color.White);
+        Raylib.DrawTextureEx(Rect, center - scaledSize / 2, 0, imageSize, Theme.Instance.Text);
     }
 
     private void DrawOptionBG(Tool tool, Vector2 position, int lineHeight)
@@ -98,7 +98,7 @@ public class ToolList : Interactive
             Height = lineHeight
         };
 
-        Raylib.DrawRectangleRec(bg, LightSurfaceColour);
+        Raylib.DrawRectangleRec(bg, Theme.Instance.LightSurface);
 
         if (Scene.ActiveTool != tool)
             return;
@@ -106,7 +106,7 @@ public class ToolList : Interactive
         Raylib.DrawLineEx(
             new Vector2(bg.X, bg.Y),
             new Vector2(bg.X, bg.Y + bg.Height),
-            2, new Color(30, 191, 255)
+            2, Theme.Instance.Accent
         );
     }
 }

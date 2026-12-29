@@ -134,7 +134,8 @@ public abstract class ShapeTool : Tool
 
     private static void DrawRoomPreview(Room room, List<TilePosition> worldTiles)
     {
-        Color previewColour = new(255, 255, 255, 90);
+        Color previewColour = Theme.Instance.Text;
+        previewColour.A = 60;
 
         foreach (TilePosition tile in ClipToRoom(room, worldTiles))
         {

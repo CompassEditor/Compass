@@ -49,25 +49,25 @@ public class Tab : Button
 
         if (Hovering || selected)
         {
-            Raylib.DrawRectangleRec(selectionArea, LightSurfaceColour);
+            Raylib.DrawRectangleRec(selectionArea, Theme.Instance.LightSurface);
             Raylib.DrawRectangleLinesEx(selectionArea, 0.5f, new(0, 0, 0, 50));
 
             if (selected)
-                Raylib.DrawLineEx(Position + new Vector2(0, 2), Position + new Vector2(Width, 2), 2, new Color(30, 191, 255));
+                Raylib.DrawLineEx(Position + new Vector2(0, 2), Position + new Vector2(Width, 2), 2, Theme.Instance.Accent);
         }
         else
         {
             float topY = Position.Y + (TabBar.BarHeight / 4);
             float height = TabBar.BarHeight / 2;
 
-            Raylib.DrawRectangle((int)Position.X, (int)topY, 1, (int)height, OutlineColour);
-            Raylib.DrawRectangle((int)Position.X + Width, (int)topY, 1, (int)height, OutlineColour);
+            Raylib.DrawRectangle((int)Position.X, (int)topY, 1, (int)height, Theme.Instance.Outline);
+            Raylib.DrawRectangle((int)Position.X + Width, (int)topY, 1, (int)height, Theme.Instance.Outline);
         }
 
         float textPadding = (TabBar.BarHeight - Program.Font.BaseSize) / 2f;
         Vector2 textPosition = Position + new Vector2(MathF.Round(textPadding));
 
-        Raylib.DrawTextEx(Program.Font, TabLabel, textPosition, Program.FontSize, Program.FontSpacing, Color.White);
+        Raylib.DrawTextEx(Program.Font, TabLabel, textPosition, Program.FontSize, Program.FontSpacing, Theme.Instance.Text);
 
         if (Scene!.HasUnsavedChanges)
             DrawCircle();
@@ -104,8 +104,8 @@ public class Tab : Button
         float half = XButtonSize / 2;
 
         // TL => BR
-        Raylib.DrawLineEx(center - new Vector2(half), center + new Vector2(half), 1, Color.LightGray);
+        Raylib.DrawLineEx(center - new Vector2(half), center + new Vector2(half), 1, Theme.Instance.DarkText);
         // TR => BL
-        Raylib.DrawLineEx(center + new Vector2(half, -half), center + new Vector2(-half, half), 1, Color.LightGray);
+        Raylib.DrawLineEx(center + new Vector2(half, -half), center + new Vector2(-half, half), 1, Theme.Instance.DarkText);
     }
 }

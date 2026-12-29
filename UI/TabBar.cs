@@ -25,15 +25,15 @@ public class TabBar : Interactive
     }
     public override void Render()
     {
-        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, (int)Scale.X, (int)Scale.Y, BaseColour);
+        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, (int)Scale.X, (int)Scale.Y, Theme.Instance.Base);
 
         // Render the actual tabs before the outlines so they appear on top
         base.Render();
 
         // Using DrawLine() makes it 2px thick
         // Curse OpenGL's line rasteriser
-        Raylib.DrawRectangle((int)Position.X, (int)(Position.Y + Scale.Y - 1), (int)Scale.X, 1, OutlineColour);
-        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, (int)Scale.X, 1, OutlineColour);
+        Raylib.DrawRectangle((int)Position.X, (int)(Position.Y + Scale.Y - 1), (int)Scale.X, 1, Theme.Instance.Outline);
+        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, (int)Scale.X, 1, Theme.Instance.Outline);
     }
     public Tab NewTab()
     {

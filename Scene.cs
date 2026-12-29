@@ -16,11 +16,11 @@ public abstract class Scene
     public bool HasUnsavedChanges =>
         History.IsDirty;
 
-    public static readonly Color Background = new(24, 24, 30);
     public static Shader BackgroundShader;
     public static int ZoomLoc;
     public static int CameraPositionLoc;
     public static int TimeLoc;
+    public static int LightModeLoc;
 
     public Scene(Tab tab)
     {
@@ -62,6 +62,7 @@ public abstract class Scene
         ZoomLoc = Raylib.GetShaderLocation(BackgroundShader, "zoom");
         CameraPositionLoc = Raylib.GetShaderLocation(BackgroundShader, "cameraPosition");
         TimeLoc = Raylib.GetShaderLocation(BackgroundShader, "time");
+        LightModeLoc = Raylib.GetShaderLocation(BackgroundShader, "isLightMode");
     }
 
     private const float DefaultShaderZoom = 3f;
@@ -71,12 +72,13 @@ public abstract class Scene
         Raylib.SetShaderValue(BackgroundShader, ZoomLoc, DefaultShaderZoom, ShaderUniformDataType.Float);
         Raylib.SetShaderValue(BackgroundShader, CameraPositionLoc, DefaultShaderCamPos, ShaderUniformDataType.Vec2);
         Raylib.SetShaderValue(BackgroundShader, TimeLoc, Raylib.GetTime(), ShaderUniformDataType.Float);
+        Raylib.SetShaderValue(BackgroundShader, LightModeLoc, Theme.Instance.IsLightMode ? 1 : 0, ShaderUniformDataType.Int);
     }
 
     public static void DrawDefaultBG()
     {
         Raylib.BeginShaderMode(BackgroundShader);
-        Raylib.DrawRectangle(0, 0, Raylib.GetScreenWidth(), Raylib.GetScreenHeight(), Background);
+        Raylib.DrawRectangle(0, 0, Raylib.GetScreenWidth(), Raylib.GetScreenHeight(), Theme.Instance.Canvas);
         Raylib.EndShaderMode();
     }
 }

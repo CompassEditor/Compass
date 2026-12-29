@@ -55,15 +55,15 @@ public class Room
     public int WidthInTiles => ((int)Dimensions.X + TileGrid.TileSize - 1) / TileGrid.TileSize;
     public int HeightInTiles => ((int)Dimensions.Y + TileGrid.TileSize - 1) / TileGrid.TileSize;
 
-    public static readonly Dictionary<byte, Color> RoomTints = new()
+    public static Dictionary<byte, Color> RoomTints = new()
     {
-        { 0, new(255, 255, 255) },
-        { 1, new(255, 233, 39) },
-        { 2, new(48, 207, 48) },
-        { 3, new(83, 242, 255) },
-        { 4, new(48, 75, 255) },
-        { 5, new(255, 101, 255) },
-        { 6, new(255, 57, 57) },
+        { 0, Theme.Instance.Text },
+        { 1, Theme.Instance.RoomOrange },
+        { 2, Theme.Instance.RoomGreen },
+        { 3, Theme.Instance.RoomCyan },
+        { 4, Theme.Instance.RoomBlue },
+        { 5, Theme.Instance.RoomPink },
+        { 6, Theme.Instance.RoomRed },
     };
 
     private Color Tint;
@@ -278,7 +278,7 @@ public class Room
 
     public void Render()
     {
-        Raylib.DrawRectangleRec(Bounds, Scene.Background);
+        Raylib.DrawRectangleRec(Bounds, Theme.Instance.Canvas);
         Raylib.DrawRectangleRec(Bounds, GetBaseColour());
 
         float zoom = Parent.CameraWrapper.Camera.Zoom;
@@ -312,7 +312,7 @@ public class Room
         float outlineThickness = Selected && !Parent.IsolateSelectedRooms ? 3.5f : 1f;
         float blackOutlineThickness = Selected && !Parent.IsolateSelectedRooms ? 1f : 0f;
         Raylib.DrawRectangleLinesEx(Bounds, outlineThickness / Parent.CameraWrapper.Camera.Zoom, GetOutlineColour());
-        Raylib.DrawRectangleLinesEx(Bounds, blackOutlineThickness / Parent.CameraWrapper.Camera.Zoom, Color.Black);
+        Raylib.DrawRectangleLinesEx(Bounds, blackOutlineThickness / Parent.CameraWrapper.Camera.Zoom, Theme.Instance.BlackAccent);
     }
 
     private void RenderObjects()

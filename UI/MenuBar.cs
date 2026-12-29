@@ -31,11 +31,11 @@ public class MenuBar : Interactive
 
     public override void Render()
     {
-        Raylib.DrawRectangleRec(MakeRectangle(), SurfaceColour);
+        Raylib.DrawRectangleRec(MakeRectangle(), Theme.Instance.Surface);
 
-        Raylib.DrawTextEx(Program.Font, "File", new Vector2(8, 7), Program.FontSize, Program.FontSpacing, DarkText);
-        Raylib.DrawTextEx(Program.Font, "Edit", new Vector2(52, 7), Program.FontSize, Program.FontSpacing, DarkText);
-        Raylib.DrawTextEx(Program.Font, "View", new Vector2(98, 7), Program.FontSize, Program.FontSpacing, DarkText);
+        Raylib.DrawTextEx(Program.Font, "File", new Vector2(8, 7), Program.FontSize, Program.FontSpacing, Theme.Instance.DarkText);
+        Raylib.DrawTextEx(Program.Font, "Edit", new Vector2(52, 7), Program.FontSize, Program.FontSpacing, Theme.Instance.DarkText);
+        Raylib.DrawTextEx(Program.Font, "View", new Vector2(98, 7), Program.FontSize, Program.FontSpacing, Theme.Instance.DarkText);
 
         base.Render();
     }
@@ -86,7 +86,7 @@ public class MenuBar : Interactive
                 Height = hitboxSize,
             };
 
-            colour = IsHovering(rect) ? Color.White : Color.LightGray;
+            colour = IsHovering(rect) ? Theme.Instance.Text : Theme.Instance.DarkText;
 
             if (IsClicked(rect))
                 Raylib.CloseWindow(); // Anything drawn after throws lmao. That should probably be fixed
@@ -124,7 +124,7 @@ public class MenuBar : Interactive
                 Height = hitboxSize,
             };
 
-            colour = IsHovering(rect) ? Color.White : Color.LightGray;
+            colour = IsHovering(rect) ? Theme.Instance.Text : Theme.Instance.DarkText;
 
             if (IsClicked(rect))
             {
@@ -172,7 +172,7 @@ public class MenuBar : Interactive
                 Height = hitboxSize,
             };
 
-            colour = IsHovering(rect) ? Color.White : Color.LightGray;
+            colour = IsHovering(rect) ? Theme.Instance.Text : Theme.Instance.DarkText;
 
             if (IsClicked(rect))
                 Raylib.MinimizeWindow();

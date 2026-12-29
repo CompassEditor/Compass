@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using System.Reflection;
 using Compass.Config;
+using Compass.Presence;
 using Compass.UI;
 using Compass.Windows;
 using Raylib_cs;
@@ -31,6 +32,8 @@ public static class Program
 
     public static void Main(string[] args)
     {
+        new DiscordPresenceService();
+        Theme.Load();
         string data;
 
         string configPath = Path.Combine(AppContext.BaseDirectory, ".config.jsonc");
@@ -218,6 +221,6 @@ public static class Program
             Width = Raylib.GetScreenWidth() * widthMultiplier,
             Height = 3
         };
-        Raylib.DrawRectangleRec(line, new Color(30, 191, 255));
+        Raylib.DrawRectangleRec(line, Theme.Instance.Accent);
     }
 }

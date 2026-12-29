@@ -19,8 +19,8 @@ public class ActionBar : Interactive
     }
     public override void Render()
     {
-        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, ActionBar.BarWidth, (int)Scale.Y, SurfaceColour);
-        Raylib.DrawRectangle((int)(Position.X + BarWidth), (int)Position.Y, 1, (int)Scale.Y, OutlineColour);
+        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, ActionBar.BarWidth, (int)Scale.Y, Theme.Instance.Surface);
+        Raylib.DrawRectangle((int)(Position.X + BarWidth), (int)Position.Y, 1, (int)Scale.Y, Theme.Instance.Outline);
 
         base.Render();
     }

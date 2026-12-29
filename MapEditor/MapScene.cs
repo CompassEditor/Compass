@@ -255,8 +255,11 @@ public class MapScene : Scene
         Rlgl.PushMatrix();
         Rlgl.Scalef(1f / zoom, 1f / zoom, 1f); // Manually scale since world-space coordinates are funky
 
-        Raylib.DrawRectangleRounded(rect, fillRoundness, 12, new Color(30, 191, 255, 50));
-        Raylib.DrawRectangleRoundedLinesEx(outlineRect, outlineRoundness, 12, lineThickness, new Color(30, 191, 255, 255));
+        Color filler = Theme.Instance.Accent;
+        filler.A = 50;
+
+        Raylib.DrawRectangleRounded(rect, fillRoundness, 12, filler);
+        Raylib.DrawRectangleRoundedLinesEx(outlineRect, outlineRoundness, 12, lineThickness, Theme.Instance.Accent);
 
         Rlgl.PopMatrix();
     }

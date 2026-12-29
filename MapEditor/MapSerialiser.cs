@@ -240,7 +240,9 @@ public static class MapSerialiser
         }
 
         byte[]? runLengthBytes = EncodeRunLength(text);
-        bool runLengthIsSmaller = runLengthBytes is not null && runLengthBytes.Length < text.Length && runLengthBytes.Length <= ushort.MaxValue;
+
+        // Celeste likely reads this length as a signed short and Loenn has the exact same limit
+        bool runLengthIsSmaller = runLengthBytes is not null && runLengthBytes.Length < text.Length && runLengthBytes.Length <= short.MaxValue;
 
         if (runLengthIsSmaller)
         {

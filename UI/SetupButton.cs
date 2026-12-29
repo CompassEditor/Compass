@@ -48,9 +48,9 @@ public class SetupButton : Button
 
     public override void Render()
     {
-        Color baseColour = Hovering ? Color.White : SurfaceColour;
-        Color outlineColour = Hovering ? Color.White : OutlineColour;
-        Color textColour = Hovering ? Color.Black : Color.White;
+        Color baseColour = Hovering ? Theme.Instance.Text : Theme.Instance.Surface;
+        Color outlineColour = Hovering ? Theme.Instance.Text : Theme.Instance.Outline;
+        Color textColour = Hovering ? Color.Black : Theme.Instance.Text;
 
         Rectangle rect = MakeRectangle();
 
