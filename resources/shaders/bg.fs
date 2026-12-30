@@ -8,6 +8,7 @@ uniform vec4 colDiffuse;
 uniform float zoom;
 uniform float time; // Once I let users change the background shader this should be useful. Don't abuse this.
 uniform vec2 cameraPosition;
+uniform vec2 resolution;
 uniform bool isLightMode;
 
 out vec4 finalColour;
@@ -33,11 +34,11 @@ float CalculateDots(float dotStrength, float dotSize)
 
 void main()
 {
-    vec4 colour = texture(texture0, fragTexCoord);
+    vec4 colour = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
 
-    float dotStrength = isLightMode ? -0.1 : 0.4;
+    float dotStrength = isLightMode ? -0.016 : 0.05;
     float dots = CalculateDots(dotStrength, 0.4);
     colour.rgb += dots;
 
-    finalColour = colour * colDiffuse * fragColor;
+    finalColour = colour;
 }

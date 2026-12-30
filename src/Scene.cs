@@ -20,6 +20,7 @@ public abstract class Scene
     public static Shader BackgroundShader;
     public static int ZoomLoc;
     public static int CameraPositionLoc;
+    public static int ResolutionLoc;
     public static int TimeLoc;
     public static int LightModeLoc;
 
@@ -55,13 +56,14 @@ public abstract class Scene
     }
 
     public static void LoadBGShader() =>
-        BackgroundShader = Raylib.LoadShader(null, Path.Combine(AppContext.BaseDirectory, "resources", "bg.fs"));
+        BackgroundShader = Raylib.LoadShader(null, Path.Combine(AppContext.BaseDirectory, Config.EditorConfig.Instance?.BackgroundShader ?? ""));
 
     public static void GetShaderUniforms()
     {
         // Ideally these should be set beforehand. They're not going to ever change, right? (clueless)
         ZoomLoc = Raylib.GetShaderLocation(BackgroundShader, "zoom");
         CameraPositionLoc = Raylib.GetShaderLocation(BackgroundShader, "cameraPosition");
+        ResolutionLoc = Raylib.GetShaderLocation(BackgroundShader, "resolution");
         TimeLoc = Raylib.GetShaderLocation(BackgroundShader, "time");
         LightModeLoc = Raylib.GetShaderLocation(BackgroundShader, "isLightMode");
     }
@@ -72,7 +74,8 @@ public abstract class Scene
     {
         Raylib.SetShaderValue(BackgroundShader, ZoomLoc, DefaultShaderZoom, ShaderUniformDataType.Float);
         Raylib.SetShaderValue(BackgroundShader, CameraPositionLoc, DefaultShaderCamPos, ShaderUniformDataType.Vec2);
-        Raylib.SetShaderValue(BackgroundShader, TimeLoc, Raylib.GetTime(), ShaderUniformDataType.Float);
+        Raylib.SetShaderValue(BackgroundShader, ResolutionLoc, new Vector2(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()), ShaderUniformDataType.Vec2);
+        Raylib.SetShaderValue(BackgroundShader, TimeLoc, (float)Raylib.GetTime(), ShaderUniformDataType.Float);
         Raylib.SetShaderValue(BackgroundShader, LightModeLoc, Theme.Instance.IsLightMode ? 1 : 0, ShaderUniformDataType.Int);
     }
 

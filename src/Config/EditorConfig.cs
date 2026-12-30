@@ -7,6 +7,7 @@ public class EditorConfig
 {
     public static EditorConfig? Instance;
     public string? CelesteRoot { get; set; } = null;
+    public string BackgroundShader { get; set; } = "resources/shaders/bg.fs";
 
     public EditorConfig() =>
         Instance = this;

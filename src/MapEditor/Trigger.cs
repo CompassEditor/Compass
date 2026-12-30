@@ -5,7 +5,6 @@ namespace Compass.MapEditor;
 
 public class Trigger : Object
 {
-    public static readonly Color DefaultColour = new(20, 160, 110, 40);
     private Vector2? TextSize;
 
     public override void Render()
@@ -13,10 +12,11 @@ public class Trigger : Object
         TextSize ??= Raylib.MeasureTextEx(Program.LargeFont, Self!.__name, 5, 0.12f);
 
         Rectangle rect = MakeRectangle();
-        Raylib.DrawRectangleRec(rect, DefaultColour);
-        Raylib.DrawRectangleLinesEx(rect, 1, DefaultColour);
+        Raylib.DrawRectangleRec(rect, Theme.Instance.TriggerDefault);
+        Raylib.DrawRectangleLinesEx(rect, 1, Theme.Instance.TriggerDefault);
 
-        DrawText(rect);
+        Color textColour = Raylib.ColorLerp(Theme.Instance.TriggerText, Theme.Instance.Accent, Selected ? 0.5f : 0f);
+        DrawText(rect, textColour);
 
         if (Selected)
         {
@@ -45,7 +45,7 @@ public class Trigger : Object
             Height = Dimensions.Y
         };
 
-    private void DrawText(Rectangle rect)
+    private void DrawText(Rectangle rect, Color colour)
     {
         if (TextSize is null || Self is null)
             return;
@@ -67,7 +67,9 @@ public class Trigger : Object
         {
             Vector2 start = new(center.X, center.Y + 3);
             Vector2 end = new(center.X + textSize.X, center.Y + 3);
-            Raylib.DrawLineEx(start, end, 2f, new Color(255, 255, 255, 100));
+
+            colour.A = 100;
+            Raylib.DrawLineEx(start, end, 2f, colour);
 
             return;
         }
@@ -80,9 +82,9 @@ public class Trigger : Object
         };
 
         if (zoom > 1)
-            Raylib.DrawTextEx(font, Self.__name, shadow, 5, 0.12f, new Color(0, 0, 0, 120));
+            Raylib.DrawTextEx(font, Self.__name, shadow, 5, 0.12f, Theme.Instance.Shadow);
 
-        Raylib.DrawTextEx(font, Self.__name, center, 5, 0.12f, Color.White);
+        Raylib.DrawTextEx(font, Self.__name, center, 5, 0.12f, colour);
     }
 
     private bool ShouldCull(Vector2 textCenter, Vector2 textSize)

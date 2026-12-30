@@ -21,12 +21,12 @@ public class Script
         try
         {
             using LuaFunction compiledChunk = State.LuaState.LoadString(RawLua, string.Empty);
-            Console.WriteLine("VALID");
+            // Console.WriteLine("VALID");
             return true;
         }
         catch (LuaScriptException)
         {
-            Console.WriteLine("INVALID");
+            // Console.WriteLine("INVALID");
             return false;
         }
     }

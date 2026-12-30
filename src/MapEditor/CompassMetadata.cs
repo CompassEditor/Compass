@@ -24,13 +24,13 @@ public class CompassMetadata
                 Width = 56,
                 Height = 6
             };
-            Raylib.DrawRectangleRec(rect, new Color(60, 60, 68, 200));
-            Raylib.DrawRectangleLinesEx(rect, 0.2f, new Color(150, 150, 170, 255));
+            Raylib.DrawRectangleRec(rect, Theme.Instance.Comment);
+            Raylib.DrawRectangleLinesEx(rect, 0.2f, Theme.Instance.CommentOutline);
 
             Vector2 offsetTextPosition = new(rect.X + 1, rect.Y + 1.4f);
             Vector2 textPosition = new(rect.X + 1, rect.Y + 1);
-            Raylib.DrawTextEx(Program.LargeFont, "Hello, World!", offsetTextPosition, 4, 0.2f, new Color(0, 0, 20, 100));
-            Raylib.DrawTextEx(Program.LargeFont, "Hello, World!", textPosition, 4, 0.2f, Color.White);
+            Raylib.DrawTextEx(Program.LargeFont, "Hello, World!", offsetTextPosition, 4, 0.2f, Theme.Instance.Shadow);
+            Raylib.DrawTextEx(Program.LargeFont, "Hello, World!", textPosition, 4, 0.2f, Theme.Instance.CommentText);
         }
     }
 
