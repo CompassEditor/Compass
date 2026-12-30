@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime;
+using Compass.ImageViewer;
 using Compass.MapEditor;
 using Compass.Presence;
 using Compass.UI;
@@ -100,7 +101,7 @@ public class Session : Mode
         if (Program.Tabs.Count == 0)
         {
             Tab tab = TabBar.Instance!.NewTab();
-            BlankScene scene = new(tab);
+            BlankScene scene = new(tab, string.Empty);
             Program.Tabs.Add(tab);
         }
 
@@ -127,9 +128,21 @@ public class Session : Mode
         string path = result.Path;
 
         Tab tab = TabBar.Instance!.NewTab();
-        new MapScene(tab, path);
-        Program.Tabs.Add(tab);
-
-        Program.SelectedTab = Program.Tabs.IndexOf(tab);
+        if (TryCreateScene(tab, path) is not null)
+        {
+            Program.Tabs.Add(tab);
+            Program.SelectedTab = Program.Tabs.IndexOf(tab);
+        } else
+        {
+            Toast.CreateToast(Toast.ToastType.Bad, $"Unsupported file format: {Path.GetExtension(path).ToLowerInvariant()}");
+        }
     }
+
+    private static Scene? TryCreateScene(Tab tab, string path) =>
+        Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".bin" => new MapScene(tab, path),
+            ".png" => new ImageScene(tab, path),
+            _ => null
+        };
 }

@@ -2,7 +2,7 @@ using System.Numerics;
 using Compass.Math;
 using Raylib_cs;
 
-namespace Compass.MapEditor;
+namespace Compass;
 
 public class CameraWrapper
 {
@@ -15,14 +15,14 @@ public class CameraWrapper
 
     private bool Panning = false;
     private bool TryPanning = false;
-    private const int MinimumZoom = -16;
-    private const int MaximumZoom = 14;
+    public int MinimumZoom = -16;
+    public int MaximumZoom = 14;
     private const float ScrollStep = 1.5f;
     private Vector2 MousePosOnPan;
-    private float Scroll = 1;
+    public float Scroll = 1;
     private float TargetScroll = 1;
 
-    public void Update(MapScene parent)
+    public void Update(Scene parent)
     {
         Vector2 screenCenter = Raylib.GetScreenCenter();
         Camera.Offset = screenCenter;

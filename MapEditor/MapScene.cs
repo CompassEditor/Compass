@@ -19,7 +19,6 @@ public class MapScene : Scene
     public List<Room> Rooms = new();
     public List<Room> ActiveRooms = new();
     public MapXmls? MapXmls;
-    public string MapPath;
     public bool FailedToLoad = false;
     public bool IsolateSelectedRooms = false;
     public Tool? ActiveTool;
@@ -32,9 +31,8 @@ public class MapScene : Scene
 
     private Task? LoadTask;
 
-    public MapScene(Tab tab, string path) : base(tab)
+    public MapScene(Tab tab, string path) : base(tab, path)
     {
-        MapPath = path;
         SetTabLabel();
         LoadTask = Task.Run(() => Load(path));
 
@@ -98,7 +96,7 @@ public class MapScene : Scene
         CreateRooms();
     }
     public override void SetTabLabel() =>
-        Tab?.TabLabel = Path.GetFileName(MapPath) ?? "Map";
+        Tab?.TabLabel = Path.GetFileName(FilePath) ?? "Map";
 
     private void GetEmbeddedMetadata()
     {

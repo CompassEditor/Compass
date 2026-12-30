@@ -7,6 +7,7 @@ namespace Compass;
 public abstract class Scene
 {
     public Tab Tab;
+    public string FilePath;
     public abstract void Update();
     public abstract void Render();
     public abstract void SetTabLabel();
@@ -22,9 +23,9 @@ public abstract class Scene
     public static int TimeLoc;
     public static int LightModeLoc;
 
-    public Scene(Tab tab)
+    public Scene(Tab tab, string path)
     {
-        Tab = tab;
+        (Tab, FilePath) = (tab, path);
         tab.Scene = this;
     }
 

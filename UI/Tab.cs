@@ -69,7 +69,7 @@ public class Tab : Button
 
         Raylib.DrawTextEx(Program.Font, TabLabel, textPosition, Program.FontSize, Program.FontSpacing, Theme.Instance.Text);
 
-        if (Scene!.HasUnsavedChanges)
+        if (Scene != null && Scene.HasUnsavedChanges)
             DrawCircle();
         else
             DrawX();

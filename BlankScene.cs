@@ -6,7 +6,7 @@ namespace Compass;
 
 public class BlankScene : Scene
 {
-    public BlankScene(Tab tab) : base(tab) { }
+    public BlankScene(Tab tab, string path) : base(tab, path) { }
 
     private const string Label = "Compass";
     private const string Tip = "Press Ctrl+O to open a file";

@@ -6,14 +6,23 @@ public class SideBar : Interactive
 {
     private const int MinWidth = 250;
     private const int MaxWidth = 600;
-    public static int BarWidth = 280;
+    private static int RealBarWidth = 280;
+    public static int BarWidth =>
+        Visible ? RealBarWidth : 0;
     private bool Adjusting = false;
+    public static bool Visible = false;
     public SideBar()
     {
         AddChild(new ActionBar());
     }
     public override void Update()
     {
+        if (!Visible)
+        {
+            base.Update();
+            return;
+        }
+
         Position.X = ActionBar.BarWidth;
         Position.Y = TabBar.BarHeight + TabBar.BarPadding;
         Scale.X = BarWidth;
@@ -34,7 +43,7 @@ public class SideBar : Interactive
 
         if (Adjusting)
         {
-            BarWidth = (int)float.Clamp(mouseX - ActionBar.BarWidth, MinWidth, MaxWidth);
+            RealBarWidth = (int)float.Clamp(mouseX - ActionBar.BarWidth, MinWidth, MaxWidth);
             Input.SetMouseCursor(MouseCursor.ResizeEw);
             Input.ConsumeMouseButton(MouseButton.Left);
         }
@@ -46,8 +55,11 @@ public class SideBar : Interactive
     }
     public override void Render()
     {
-        Raylib.DrawRectangle((int)Position.X, (int)Position.Y, (int)Scale.X, (int)Scale.Y, Theme.Instance.Base);
-        Raylib.DrawRectangle((int)(Position.X + Scale.X), (int)Position.Y, 1, (int)Scale.Y, Theme.Instance.Outline);
+        if (Visible)
+        {
+            Raylib.DrawRectangle((int)Position.X, (int)Position.Y, (int)Scale.X, (int)Scale.Y, Theme.Instance.Base);
+            Raylib.DrawRectangle((int)(Position.X + Scale.X), (int)Position.Y, 1, (int)Scale.Y, Theme.Instance.Outline);
+        }
 
         base.Render();
     }
