@@ -19,10 +19,10 @@
     <Content Include="resources\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="src\extern\loenn\**\*.*">
+    <Content Include="extern\loenn\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="src\extern\selene\**\*.*">
+    <Content Include="extern\selene\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
