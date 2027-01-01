@@ -12,6 +12,7 @@ public abstract class ShapeTool : Tool
 {
     private List<Room> DragRooms = new();
     private TilePosition DragStart;
+    private TilePosition DragMiddle;
     private TilePosition DragEnd;
 
     protected abstract IEnumerable<TilePosition> GetShapeTiles(TilePosition start, TilePosition end, bool filled);
@@ -39,9 +40,21 @@ public abstract class ShapeTool : Tool
         }
 
         DragEnd = GetTileUnderMouse();
+        ApplyDragModifiers();
 
         if (Raylib.IsMouseButtonReleased(MouseButton.Left))
             CommitDrag();
+    }
+
+    private void ApplyDragModifiers()
+    {
+        if (Input.IsKeyDown(KeyboardKey.LeftShift) || Input.IsKeyDown(KeyboardKey.RightShift))
+            DragEnd = ConstrainToSquare(DragMiddle, DragEnd);
+    
+        if (Input.IsKeyDown(KeyboardKey.LeftAlt) || Input.IsKeyDown(KeyboardKey.RightAlt))
+            DragStart = new TilePosition(DragMiddle.X * 2 - DragEnd.X, DragMiddle.Y * 2 - DragEnd.Y);
+        else
+            DragStart = DragMiddle;
     }
 
     private void TryBeginDrag()
@@ -54,7 +67,7 @@ public abstract class ShapeTool : Tool
             return;
 
         DragRooms = targets;
-        DragStart = DragEnd = GetTileUnderMouse();
+        DragStart = DragMiddle = DragEnd = GetTileUnderMouse();
     }
 
     private List<Room> GetTargetRooms()
@@ -198,4 +211,17 @@ public abstract class ShapeTool : Tool
 
     public override bool IsActiveID(string ID) =>
         Scene.TileSettings.SelectedTile == ID[0];
+
+    public TilePosition ConstrainToSquare(TilePosition start, TilePosition end)
+    {
+        int deltaX = end.X - start.X;
+        int deltaY = end.Y - start.Y;
+        int size = System.Math.Max(System.Math.Abs(deltaX), System.Math.Abs(deltaY));
+
+        // Keeps the size at least 1 or -1
+        int directionX = deltaX < 0 ? -1 : 1;
+        int directionY = deltaY < 0 ? -1 : 1;
+
+        return new TilePosition(start.X + size * directionX, start.Y + size * directionY);
+    }
 }

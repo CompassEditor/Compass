@@ -110,7 +110,8 @@ public class Room
             {
                 Position = new Vector2(Convert.ToSingle(child.Attributes["x"]), Convert.ToSingle(child.Attributes["y"])),
                 Parent = this,
-                Self = child
+                Self = child,
+                IsForeground = false
             };
 
             Objects.Add(bgdecal);
@@ -155,7 +156,8 @@ public class Room
             {
                 Position = new Vector2(Convert.ToSingle(child.Attributes["x"]), Convert.ToSingle(child.Attributes["y"])),
                 Parent = this,
-                Self = child
+                Self = child,
+                IsForeground = true
             };
 
             Objects.Add(fgdecal);

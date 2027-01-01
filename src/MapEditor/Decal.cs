@@ -9,6 +9,8 @@ public class Decal : Object
     public Texture2D? Texture = null;
     public SpriteRegion? Region = null;
 
+    public bool IsForeground { get; init; }
+
     private float ScaleX = 1;
     private float ScaleY = 1;
     private float RotationDegrees = 0;

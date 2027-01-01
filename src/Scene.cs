@@ -85,4 +85,15 @@ public abstract class Scene
         Raylib.DrawRectangle(0, 0, Raylib.GetScreenWidth(), Raylib.GetScreenHeight(), Theme.Instance.Canvas);
         Raylib.EndShaderMode();
     }
+
+    public void DrawErrorText()
+    {
+        Vector2 middle = Raylib.GetScreenCenter();
+        middle.X += (SideBar.BarWidth + ActionBar.BarWidth) / 2f;
+
+        Vector2 offset = Raylib.MeasureTextEx(Program.LargeFont, "Failed to load", Program.LargeFontSize, Program.FontSpacing) / 2f;
+        middle -= offset;
+
+        Raylib.DrawTextEx(Program.LargeFont, "Failed to load", middle, Program.LargeFontSize, Program.FontSpacing, new Color(150, 150, 150));
+    }
 }

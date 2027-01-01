@@ -53,17 +53,4 @@ public class EllipseTool : ShapeTool
             return scaledX * scaledX + scaledY * scaledY <= scaledRadius * scaledRadius;
         }
     }
-
-    private static TilePosition ConstrainToSquare(TilePosition start, TilePosition end)
-    {
-        int deltaX = end.X - start.X;
-        int deltaY = end.Y - start.Y;
-        int size = System.Math.Max(System.Math.Abs(deltaX), System.Math.Abs(deltaY));
-
-        // Keeps the size at least 1 or -1
-        int directionX = deltaX < 0 ? -1 : 1;
-        int directionY = deltaY < 0 ? -1 : 1;
-
-        return new TilePosition(start.X + size * directionX, start.Y + size * directionY);
-    }
 }

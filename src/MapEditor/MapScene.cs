@@ -25,10 +25,6 @@ public class MapScene : Scene
     public List<Tool> Tools = new();
     public event Action? ActiveToolChanged;
 
-    public List<Object> SelectedObjects = new();
-    public bool AllowsSelection =>
-        ActiveTool?.HandlesSelection ?? true;
-
     private Task? LoadTask;
 
     public MapScene(Tab tab, string path) : base(tab, path)
@@ -119,11 +115,12 @@ public class MapScene : Scene
         if (FailedToLoad)
             return;
 
+        // Runs before everything else in case a keybind modifies some state between updating and rendering
+        UpdateKeybinds();
+
         ToolSelector.Update();
         CameraWrapper.Update(this);
 
-        UpdateKeybinds();
-        UpdateSelectRegion();
         UpdateRooms();
 
         ActiveTool?.Update();
@@ -133,7 +130,7 @@ public class MapScene : Scene
 
     public override void Render()
     {
-        Raylib.ClearBackground(Color.Black); // In case I ever add custom shader backgrounds
+        Raylib.ClearBackground(Color.Black); // In case I ever add custom shader backgrounds (future Dax here: I did)
         DrawDefaultBG();
 
         if (FailedToLoad)
@@ -147,7 +144,6 @@ public class MapScene : Scene
         DrawRooms();
 
         ActiveTool?.RenderPreview();
-        RenderSelectRegion();
         CompassMetadata?.DrawComments();
 
         Raylib.EndMode2D();
@@ -155,22 +151,11 @@ public class MapScene : Scene
         ToolSelector.Render();
     }
 
-    private void DrawErrorText()
-    {
-        Vector2 middle = Raylib.GetScreenCenter();
-        middle.X += (SideBar.BarWidth + ActionBar.BarWidth) / 2f;
-
-        Vector2 offset = Raylib.MeasureTextEx(Program.LargeFont, "Failed to load", Program.LargeFontSize, Program.FontSpacing) / 2f;
-        middle -= offset;
-
-        Raylib.DrawTextEx(Program.LargeFont, "Failed to load", middle, Program.LargeFontSize, Program.FontSpacing, new Color(150, 150, 150));
-    }
-
     private void UpdateKeybinds()
     {
-        if (Raylib.IsKeyDown(KeyboardKey.LeftAlt) || Raylib.IsKeyDown(KeyboardKey.RightAlt))
+        if (Input.IsKeyDown(KeyboardKey.LeftAlt) || Input.IsKeyDown(KeyboardKey.RightAlt))
         {
-            if (Raylib.IsKeyPressed(KeyboardKey.C))
+            if (Input.IsKeyPressed(KeyboardKey.C))
             {
                 Vector2 mouseScreenPosition = Raylib.GetMousePosition();
                 Vector2 mouseWorldPosition = Raylib.GetScreenToWorld2D(mouseScreenPosition, CameraWrapper.Camera);
@@ -190,103 +175,19 @@ public class MapScene : Scene
             else
                 Toast.CreateToast(Toast.ToastType.Normal, $"Isolated {ActiveRooms.Count} rooms");
         }
-    }
 
-    private bool SelectingRegion = false;
-    private bool TrySelectingRegion = false;
-    private Vector2 SelectRegionStart;
-    private Vector2 SelectRegionEnd;
-    private Vector2 SelectScreenRegionStart;
-    private void UpdateSelectRegion()
-    {
-        Vector2 mouseWorldPosition = Raylib.GetScreenToWorld2D(Raylib.GetMousePosition(), CameraWrapper.Camera);
-
-        if (Input.IsMouseButtonPressed(MouseButton.Left) && !Input.IsMouseButtonDown(MouseButton.Right) && AllowsSelection)
+        if (Input.IsKeyDown(KeyboardKey.LeftShift) || Input.IsKeyDown(KeyboardKey.RightShift))
         {
-            TrySelectingRegion = true;
-            SelectRegionStart = mouseWorldPosition;
-            SelectRegionEnd = mouseWorldPosition;
-            SelectScreenRegionStart = Raylib.GetMousePosition();
+            if (Input.IsKeyPressed(KeyboardKey.Up))
+                SetActiveTool(Tools[
+                    int.Clamp(Tools.IndexOf(ActiveTool ?? Tools[0]) - 1, 0, Tools.Count - 1)
+                ]);
+
+            if (Input.IsKeyPressed(KeyboardKey.Down))
+                SetActiveTool(Tools[
+                    int.Clamp(Tools.IndexOf(ActiveTool ?? Tools[0]) + 1, 0, Tools.Count - 1)
+                ]);
         }
-
-        if (Input.IsMouseButtonDown(MouseButton.Left) &&
-            TrySelectingRegion && Vector2.Distance(SelectScreenRegionStart, Raylib.GetMousePosition()) > 12)
-        {
-            TrySelectingRegion = false;
-            SelectingRegion = true;
-        }
-
-        if (SelectingRegion)
-        {
-            SelectRegionEnd = Vector2.Lerp(SelectRegionEnd, mouseWorldPosition, float.Clamp(Raylib.GetFrameTime() * 60, 0, 1));
-
-            Rectangle rect = new()
-            {
-                X = MathF.Min(SelectRegionStart.X, SelectRegionEnd.X),
-                Y = MathF.Min(SelectRegionStart.Y, SelectRegionEnd.Y),
-                Width = MathF.Abs(SelectRegionEnd.X - SelectRegionStart.X),
-                Height = MathF.Abs(SelectRegionEnd.Y - SelectRegionStart.Y)
-            };
-
-            foreach (Room room in ActiveRooms)
-            {
-                Rectangle rect2 = rect;
-                rect2.X -= room.Position.X;
-                rect2.Y -= room.Position.Y;
-
-                foreach (Object obj in room.Objects)
-                {
-                    if (obj is TileGrid)
-                        continue;
-
-                    obj.Selected = Raylib.CheckCollisionRecs(rect2, obj.SelectionBounds);
-                }
-            }
-        }
-
-        // Should happen regardless if input is consumed or not
-        if (Raylib.IsMouseButtonReleased(MouseButton.Left))
-            SelectingRegion = false;
-    }
-
-    private void RenderSelectRegion()
-    {
-        if (!SelectingRegion || !AllowsSelection)
-            return;
-
-        float zoom = CameraWrapper.Camera.Zoom;
-        float cornerRadius = 5f;
-        float lineThickness = 1f;
-
-        Rectangle rect = new()
-        {
-            X = MathF.Min(SelectRegionStart.X, SelectRegionEnd.X) * zoom,
-            Y = MathF.Min(SelectRegionStart.Y, SelectRegionEnd.Y) * zoom,
-            Width = MathF.Abs(SelectRegionEnd.X - SelectRegionStart.X) * zoom,
-            Height = MathF.Abs(SelectRegionEnd.Y - SelectRegionStart.Y) * zoom
-        };
-
-        Rectangle outlineRect = new()
-        {
-            X = rect.X + lineThickness,
-            Y = rect.Y + lineThickness,
-            Width = MathF.Max(rect.Width - lineThickness * 2f, 0f),
-            Height = MathF.Max(rect.Height - lineThickness * 2f, 0f)
-        };
-
-        float fillRoundness = ExtRectangle.GetRoundnessForRadius(rect, cornerRadius);
-        float outlineRoundness = ExtRectangle.GetRoundnessForRadius(outlineRect, cornerRadius - lineThickness);
-
-        Rlgl.PushMatrix();
-        Rlgl.Scalef(1f / zoom, 1f / zoom, 1f); // Manually scale since world-space coordinates are funky
-
-        Color filler = Theme.Instance.Accent;
-        filler.A = 50;
-
-        Raylib.DrawRectangleRounded(rect, fillRoundness, 12, filler);
-        Raylib.DrawRectangleRoundedLinesEx(outlineRect, outlineRoundness, 12, lineThickness, Theme.Instance.Accent);
-
-        Rlgl.PopMatrix();
     }
 
     private void UpdateRooms()
