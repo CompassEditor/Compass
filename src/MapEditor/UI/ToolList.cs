@@ -11,7 +11,6 @@ public class ToolList : Interactive
     public MapScene Scene;
     public Tool? SelectedTool;
     private int HoverIndex = -1;
-    private static Texture2D Rect = Raylib.LoadTexture(Path.Combine(AppContext.BaseDirectory, "resources", "images", "rectangle.png"));
     public ToolList(MapScene scene) =>
         Scene = scene;
 
@@ -80,12 +79,12 @@ public class ToolList : Interactive
             DrawOptionBG(tool, position, lineHeight);
 
         float availableSize = lineHeight - Padding * 2;
-        float imageSize = availableSize / float.Max(Rect.Width, Rect.Height);
+        float imageSize = availableSize / float.Max(tool.Icon.Width, tool.Icon.Height);
 
         Vector2 center = position - new Vector2(Padding) + new Vector2(lineHeight / 2f);
-        Vector2 scaledSize = new Vector2(Rect.Width, Rect.Height) * imageSize;
+        Vector2 scaledSize = new Vector2(tool.Icon.Width, tool.Icon.Height) * imageSize;
 
-        Raylib.DrawTextureEx(Rect, center - scaledSize / 2, 0, imageSize, Theme.Instance.Text);
+        Raylib.DrawTextureEx(tool.Icon, center - scaledSize / 2, 0, imageSize, Theme.Instance.Text);
     }
 
     private void DrawOptionBG(Tool tool, Vector2 position, int lineHeight)

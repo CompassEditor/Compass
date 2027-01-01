@@ -30,13 +30,15 @@ public static class Program
 
     public static Mode? ActiveMode;
 
+    public static bool IsRunning = true;
+
     public static void Main(string[] args)
     {
         new DiscordPresenceService();
         Theme.Load();
         string data;
 
-        string configPath = Path.Combine(AppContext.BaseDirectory, ".config.jsonc");
+        string configPath = Path.Combine(GetAppDataDirectory(), "config.jsonc");
 
         FirstTimeUser = !File.Exists(configPath);
         if (!FirstTimeUser)
@@ -57,10 +59,28 @@ public static class Program
         else
             GoToMode<Greeter>();
 
-        while (true)
+        while (IsRunning)
         {
             ActiveMode?.Tick();
+        
+            if (Raylib.WindowShouldClose())
+                IsRunning = false;
         }
+        
+        ActiveMode?.EndMode();
+        Raylib.CloseWindow();
+    }
+
+    public static string GetAppDataDirectory()
+    {
+        string path = Path.Combine(Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData,
+            Environment.SpecialFolderOption.Create), "CompassEditor"); // macos and linux will return "" if it doesn't exist
+
+        if (!Path.Exists(path))
+            Directory.CreateDirectory(path);
+
+        return path;
     }
 
     public static void GoToMode<ModeType>() where ModeType : Mode =>

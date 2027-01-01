@@ -65,8 +65,5 @@ public class TileSettings
 
         int restoredIndex = options.FindIndex(option => option.Value is char id && id == previousTile);
         Material.SetOptions(options, restoredIndex >= 0 ? restoredIndex : 0);
-
-        foreach (var option in options)
-            Console.WriteLine(option.Label);
     }
 }

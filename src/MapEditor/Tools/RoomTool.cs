@@ -15,8 +15,6 @@ public class RoomTool : Tool
         else
             rooms = Scene.Rooms.Where(room => !room.Filler);
 
-        Console.WriteLine(rooms.Count());
-
         foreach (Room room in rooms)
         {
             choices.Add(

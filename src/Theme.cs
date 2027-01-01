@@ -5,9 +5,9 @@ namespace Compass;
 
 public class Theme
 {
-    private const string ThemePath = ".theme.jsonc";
+    private const string ThemePath = "theme.jsonc";
 
-    private static readonly JsonSerializerOptions SerializerOptions = new()
+    private static readonly JsonSerializerOptions SerialiserOptions = new()
     {
         IncludeFields = true,
         WriteIndented = true,
@@ -17,11 +17,11 @@ public class Theme
 
     public static void Load()
     {
-        string file = Path.Combine(AppContext.BaseDirectory, ThemePath);
+        string file = Path.Combine(Program.GetAppDataDirectory(), ThemePath);
 
         if (!File.Exists(file))
         {
-            File.WriteAllText(file, JsonSerializer.Serialize(Instance, SerializerOptions));
+            File.WriteAllText(file, JsonSerializer.Serialize(Instance, SerialiserOptions));
             return;
         }
 
@@ -29,7 +29,7 @@ public class Theme
 
         try
         {
-            Instance = JsonSerializer.Deserialize<Theme>(theme, SerializerOptions) ?? new();
+            Instance = JsonSerializer.Deserialize<Theme>(theme, SerialiserOptions) ?? new();
         }
         catch (JsonException)
         {
@@ -37,7 +37,7 @@ public class Theme
         }
 
         // Write it again to pick up any new properties
-        File.WriteAllText(file, JsonSerializer.Serialize(Instance, SerializerOptions));
+        File.WriteAllText(file, JsonSerializer.Serialize(Instance, SerialiserOptions));
     }
 
     public static Theme Instance = new();

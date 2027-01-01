@@ -5,6 +5,8 @@ namespace Compass.MapEditor.Tools;
 public class EllipseTool : ShapeTool
 {
     public override string Name => "Ellipse";
+    public EllipseTool() =>
+        Icon = Raylib.LoadTexture(Path.Combine(GetToolImageDirectory(), "circle.png"));
 
     protected override IEnumerable<TilePosition> GetShapeTiles(TilePosition start, TilePosition end, bool filled)
     {

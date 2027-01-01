@@ -43,6 +43,7 @@ public class Session : Mode
             EndMode();
             return;
         }
+        
         if (!Program.IsHypr())
             Program.UpdateWindowResize();
 
@@ -67,7 +68,10 @@ public class Session : Mode
 #endif
     }
 
-    public override void EndMode() { }
+    public override void EndMode()
+    {
+        // ideally Compass should backup any non-saved files in ~/.local/share/CompassEditor/cache, or whatever the alternative is on windows
+    }
 
     private void UpdateKeybinds()
     {

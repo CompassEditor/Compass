@@ -9,22 +9,23 @@ public class EditorConfig
     public string? CelesteRoot { get; set; } = null;
     public string BackgroundShader { get; set; } = "resources/shaders/bg.fs";
 
+    private static readonly JsonSerializerOptions SerialiserOptions = new()
+    {
+        WriteIndented = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true
+    };
+
     public EditorConfig() =>
         Instance = this;
 
     public static void Reload(string data) =>
-        JsonSerializer.Deserialize<EditorConfig>(data);
+        JsonSerializer.Deserialize<EditorConfig>(data, SerialiserOptions);
 
     public void Write()
     {
-        string data = JsonSerializer.Serialize(this);
-        string path = Path.Combine(AppContext.BaseDirectory, ".config.jsonc");
-
-        if (!Path.Exists(AppContext.BaseDirectory))
-        {
-            Toast.CreateToast(Toast.ToastType.VeryBad, "Failed to save config");
-            return;
-        }
+        string data = JsonSerializer.Serialize(this, SerialiserOptions);
+        string path = Path.Combine(Program.GetAppDataDirectory(), "config.jsonc");
 
         File.WriteAllText(path, data);
         Toast.CreateToast(Toast.ToastType.Normal, "Saved config");
