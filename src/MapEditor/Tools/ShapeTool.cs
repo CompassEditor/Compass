@@ -72,8 +72,8 @@ public abstract class ShapeTool : Tool
 
     private List<Room> GetTargetRooms()
     {
-        if (Scene.MapDocument?.ActiveRooms.Count > 0)
-            return Scene.MapDocument?.ActiveRooms.Where(room => !room.Filler).ToList() ?? [];
+        if (Scene.ActiveRooms.Count > 0)
+            return Scene.ActiveRooms.Where(room => !room.Filler).ToList();
 
         return new();
     }

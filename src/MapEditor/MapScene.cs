@@ -10,18 +10,19 @@ namespace Compass.MapEditor;
 
 public class MapScene : Scene
 {
-    public MapDocument? MapDocument;
+    public MapDocument MapDocument;
     public ToolSelector ToolSelector;
     public TileSettings TileSettings;
     public CameraWrapper CameraWrapper = new();
     public Tool? ActiveTool;
     public List<Tool> Tools = new();
+    public List<Room> ActiveRooms = new();
     public event Action? ActiveToolChanged;
     public bool IsolateSelectedRooms = false;
 
-    public MapScene(Tab tab, Document document) : base(tab, document)
+    public MapScene(Document document) : base(document)
     {
-        MapDocument = document as MapDocument;
+        MapDocument = (document as MapDocument)!;
 
         TileSettings = new TileSettings(GetTilesetInfos);
 
@@ -33,9 +34,9 @@ public class MapScene : Scene
 
     public override void Update()
     {
-        MapDocument?.FinishLoading(this);
+        MapDocument.FinishLoading(this);
 
-        if (MapDocument?.FailedToLoad ?? true)
+        if (MapDocument.FailedToLoad)
             return;
 
         // Runs before everything else in case a keybind modifies some state between updating and rendering
@@ -56,7 +57,7 @@ public class MapScene : Scene
         Raylib.ClearBackground(Color.Black); // In case I ever add custom shader backgrounds (future Dax here: I did)
         DrawDefaultBG();
 
-        if (MapDocument?.FailedToLoad ?? true)
+        if (MapDocument.FailedToLoad)
         {
             DrawErrorText();
             return;
@@ -82,7 +83,7 @@ public class MapScene : Scene
             {
                 Vector2 mouseScreenPosition = Raylib.GetMousePosition();
                 Vector2 mouseWorldPosition = Raylib.GetScreenToWorld2D(mouseScreenPosition, CameraWrapper.Camera);
-                MapDocument?.CompassMetadata?.CreateComment(mouseWorldPosition, "Hello!");
+                MapDocument.CompassMetadata?.CreateComment(mouseWorldPosition, "Hello!");
             }
         }
 
@@ -93,10 +94,10 @@ public class MapScene : Scene
             if (!IsolateSelectedRooms)
                 return;
 
-            if (MapDocument?.ActiveRooms.Count == 1)
+            if (ActiveRooms.Count == 1)
                 Toast.CreateToast(Toast.ToastType.Normal, $"Isolated 1 room");
             else
-                Toast.CreateToast(Toast.ToastType.Normal, $"Isolated {MapDocument?.ActiveRooms.Count} rooms");
+                Toast.CreateToast(Toast.ToastType.Normal, $"Isolated {ActiveRooms.Count} rooms");
         }
 
         if (Input.IsKeyDown(KeyboardKey.LeftShift) || Input.IsKeyDown(KeyboardKey.RightShift))
@@ -118,9 +119,9 @@ public class MapScene : Scene
         List<Room> rooms;
 
         if (IsolateSelectedRooms)
-            rooms = MapDocument?.Rooms.Where(room => MapDocument.ActiveRooms.Contains(room)).ToList() ?? [];
+            rooms = MapDocument.Rooms.Where(ActiveRooms.Contains).ToList();
         else
-            rooms = MapDocument?.Rooms ?? [];
+            rooms = MapDocument.Rooms;
 
         foreach (Room room in rooms)
             room.Update();
@@ -138,13 +139,13 @@ public class MapScene : Scene
 
     private void DrawRooms()
     {
-        foreach (Room room in MapDocument?.Rooms ?? [])
+        foreach (Room room in MapDocument.Rooms)
         {
             // Selected rooms shouldn't be culled imo
             if (!room.Selected && !Raylib.CheckCollisionRecs(room.Bounds, GetVisibleArea()))
                 continue;
 
-            if (IsolateSelectedRooms && MapDocument != null && !MapDocument.ActiveRooms.Contains(room))
+            if (IsolateSelectedRooms && !ActiveRooms.Contains(room))
             {
                 room.DrawSilhouette();
                 continue;
@@ -169,19 +170,19 @@ public class MapScene : Scene
 
     public override void Destroy()
     {
-        foreach (Room room in MapDocument?.Rooms ?? [])
+        foreach (Room room in MapDocument.Rooms ?? [])
             room.UnloadResources();
     }
 
     public Room? GetRoomUnderMouse()
     {
         Vector2 mouseWorld = Raylib.GetScreenToWorld2D(Raylib.GetMousePosition(), CameraWrapper.Camera);
-        return MapDocument?.Rooms.FirstOrDefault(room => Raylib.CheckCollisionPointRec(mouseWorld, room.Bounds));
+        return MapDocument.Rooms.FirstOrDefault(room => Raylib.CheckCollisionPointRec(mouseWorld, room.Bounds));
     }
 
     public IEnumerable<GetTilesetInfos> GetTilesetInfos(TileGrid.Layer layer)
     {
-        if (MapDocument?.MapXmls == null)
+        if (MapDocument.MapXmls == null)
             return [];
 
         bool isBackground = layer == TileGrid.Layer.Background;

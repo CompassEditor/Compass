@@ -26,7 +26,7 @@ public class ToolSelector : Interactive
     {
         base.Update();
 
-        Scale.X = 240;
+        Scale.X = 220;
         Scale.Y = Raylib.GetScreenHeight() - TabBar.BarHeight - TabBar.BarPadding;
         Position.X = Raylib.GetScreenWidth() - Scale.X - ActionBar.BarWidth;
         Position.Y = TabBar.BarHeight + TabBar.BarPadding;

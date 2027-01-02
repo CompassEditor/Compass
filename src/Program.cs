@@ -23,6 +23,8 @@ public static class Program
     public static Font Font;
     public static Font LargeFont;
 
+    public static Texture2D Icon { get; private set; }
+
     public static bool FirstTimeUser = false;
 
     public static Mode? ActiveMode;
@@ -105,6 +107,9 @@ public static class Program
 
         Raylib.SetTextureFilter(Font.Texture, TextureFilter.Bilinear);
         Raylib.SetTextureFilter(LargeFont.Texture, TextureFilter.Bilinear);
+
+        string iconPath = Path.Combine(AppContext.BaseDirectory, "resources", "icon.png");
+        Icon = Raylib.LoadTexture(iconPath);
     }
 
     public static void SetToastPositionToCorner()

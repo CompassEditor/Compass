@@ -1,8 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime;
-using Compass.ImageViewer;
-using Compass.MapEditor;
 using Compass.Presence;
 using Compass.UI;
 using Compass.Windows;
@@ -77,6 +75,7 @@ public sealed class Workspace : Mode
 
     private static void UpdateKeybinds()
     {
+        HandleFileDialogResult();
         if (Raylib.IsKeyPressed(KeyboardKey.O) && Raylib.IsKeyDown(KeyboardKey.LeftControl))
             OpenFile();
 
@@ -120,12 +119,22 @@ public sealed class Workspace : Mode
         Toast.ToastPosition = toastPos;
     }
 
-    private static void OpenFile()
+    private static Task<DialogResult>? FileDialogTask;
+    
+    private static void OpenFile() =>
+        FileDialogTask ??= Task.Run(() => Dialog.FileOpen());
+    
+    private static void HandleFileDialogResult()
     {
-        DialogResult result = Dialog.FileOpen();
+        if (FileDialogTask is not { IsCompleted: true } completedTask)
+            return;
+    
+        FileDialogTask = null;
+    
+        DialogResult result = completedTask.Result;
         if (!result.IsOk)
             return;
-
+    
         if (Document.TryOpenDocument(result.Path) is null)
             Toast.CreateToast(Toast.ToastType.Bad, $"Unsupported file format: {Path.GetExtension(result.Path)}");
     }

@@ -22,7 +22,7 @@ public class Document
         Tab = TabBar.Instance!.NewTab();
         Tab.Document = this;
     
-        Scene = (Scene)Activator.CreateInstance(SceneType, Tab, this)!;
+        Scene = (Scene)Activator.CreateInstance(SceneType, this)!;
     }
 
     public static Document? TryOpenDocument(string filePath)
@@ -32,9 +32,6 @@ public class Document
         IEnumerable<Type> validDocuments = Assembly.GetExecutingAssembly()
             .GetTypes()
             .Where(type => type.GetCustomAttribute<FileExtensionAttribute>()?.Extensions.Contains(extension) == true);
-
-        Console.WriteLine(extension);
-        Console.WriteLine(validDocuments.Count());
 
         if (!validDocuments.Any())
             return null;

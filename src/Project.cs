@@ -20,8 +20,6 @@ public class Project
         document.Tab.Parent?.Children.Remove(document.Tab);
         ActiveDocuments.Remove(document);
     
-        SelectedDocument = ActiveDocuments.Count > 0
-            ? ActiveDocuments[int.Min(index, ActiveDocuments.Count - 1)]
-            : null;
+        SelectedDocument = ActiveDocuments.Count > 0 ? ActiveDocuments[int.Min(index, ActiveDocuments.Count - 1)] : null;
     }
 }

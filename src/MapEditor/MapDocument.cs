@@ -11,7 +11,6 @@ public class MapDocument : Document
     public EverestMeta? EverestMeta;
     public Root? Map;
     public List<Room> Rooms = new();
-    public List<Room> ActiveRooms = new();
     public MapXmls? MapXmls;
     public bool FailedToLoad = false;
 

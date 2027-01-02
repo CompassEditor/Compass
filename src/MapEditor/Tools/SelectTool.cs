@@ -31,8 +31,6 @@ public class SelectTool : Tool
     public override bool IsActiveID(string ID) =>
         ID == SelectTypeID;
 
-    public override bool HandlesSelection => true;
-
     public override List<ToolChoice> GetChoices()
     {
         List<ToolChoice> choices = new();
@@ -55,9 +53,9 @@ public class SelectTool : Tool
 
     public override void Update()
     {
-        if (Input.IsMouseButtonReleased(MouseButton.Left) || !OldActiveRooms.SequenceEqual(Scene.MapDocument?.ActiveRooms ?? []))
+        if (Input.IsMouseButtonReleased(MouseButton.Left) || !OldActiveRooms.SequenceEqual(Scene.ActiveRooms))
         {
-            OldActiveRooms = Scene.MapDocument?.ActiveRooms.ToArray() ?? [];
+            OldActiveRooms = Scene.ActiveRooms.ToArray();
             ClearSelectedObjects();
         }
 
@@ -91,7 +89,7 @@ public class SelectTool : Tool
                 Height = MathF.Abs(SelectRegionEnd.Y - SelectRegionStart.Y)
             };
 
-            foreach (Room room in Scene.MapDocument?.ActiveRooms ?? [])
+            foreach (Room room in Scene.ActiveRooms)
             {
                 Rectangle rect2 = rect;
                 rect2.X -= room.Position.X;
@@ -151,10 +149,14 @@ public class SelectTool : Tool
 
         Raylib.DrawRectangleRounded(rect, fillRoundness, 12, filler);
 
-        Raylib.SetShaderValue(Shader, TimeLoc, (float)Raylib.GetTime(), ShaderUniformDataType.Float);
-        Raylib.BeginShaderMode(Shader);
+        if (!Theme.Instance.SolidSelectionOutline)
+        {
+            Raylib.SetShaderValue(Shader, TimeLoc, (float)Raylib.GetTime(), ShaderUniformDataType.Float);
+            Raylib.BeginShaderMode(Shader);
+        }
         Raylib.DrawRectangleRoundedLinesEx(outlineRect, outlineRoundness, 12, lineThickness, Theme.Instance.Accent);
-        Raylib.EndShaderMode();
+        if (!Theme.Instance.SolidSelectionOutline)
+            Raylib.EndShaderMode();
 
         Rlgl.PopMatrix();
     }

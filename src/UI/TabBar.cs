@@ -38,8 +38,6 @@ public class TabBar : Interactive
     public Tab NewTab()
     {
         Tab tab = new();
-        tab.Position.X = (Workspace.CurrentProject.ActiveDocuments.Count * Tab.Width) + ScrollX;
-        tab.Position.Y = BarPadding;
         AddChild(tab);
 
         return tab;

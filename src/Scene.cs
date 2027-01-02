@@ -18,7 +18,7 @@ public abstract class Scene
     public static int TimeLoc;
     public static int LightModeLoc;
 
-    public Scene(Tab tab, Document document) =>
+    public Scene(Document document) =>
         Document = document;
 
     public void UpdateDefaultKeybinds()

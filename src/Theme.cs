@@ -20,10 +20,7 @@ public class Theme
         string file = Path.Combine(Program.GetAppDataDirectory(), ThemePath);
 
         if (!File.Exists(file))
-        {
-            File.WriteAllText(file, JsonSerializer.Serialize(Instance, SerialiserOptions));
             return;
-        }
 
         string theme = File.ReadAllText(file);
 
@@ -35,18 +32,16 @@ public class Theme
         {
             return;
         }
-
-        // Write it again to pick up any new properties
-        File.WriteAllText(file, JsonSerializer.Serialize(Instance, SerialiserOptions));
     }
 
     public static Theme Instance = new();
 
     public bool IsLightMode { get; set; } = false;
+    public bool SolidSelectionOutline { get; set; } = false;
     public Color Canvas { get; set; } = new(24, 24, 30);
     public Color Base { get; set; } = new(18, 18, 24);
     public Color Surface { get; set; } = new(30, 30, 36);
-    public Color LightSurface { get; set; } = new(40, 40, 48);
+    public Color LightSurface { get; set; } = new(50, 50, 59);
     public Color Text { get; set; } = Color.White;
     public Color DarkText { get; set; } = new(180, 180, 192);
     public Color Shadow { get; set; } = new(0, 0, 20, 120);

@@ -267,13 +267,13 @@ public class Room
 
         if (!Input.IsKeyDown(KeyboardKey.LeftShift))
         {
-            foreach (Room room in Parent.ActiveRooms)
+            foreach (Room room in MapScene.ActiveRooms)
                 room.Selected = false;
 
-            Parent.ActiveRooms.Clear();
+            MapScene.ActiveRooms.Clear();
         }
-        if (!Parent.ActiveRooms.Contains(this))
-            Parent.ActiveRooms.Add(this);
+        if (!MapScene.ActiveRooms.Contains(this))
+            MapScene.ActiveRooms.Add(this);
 
         Input.ConsumeMouseButton(MouseButton.Left);
 

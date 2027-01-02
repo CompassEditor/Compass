@@ -5,7 +5,7 @@ namespace Compass.UI;
 
 public class Tab : Button
 {
-    public const int Width = 220;
+    public int Width = 220;
     public bool Busy = false;
     public Document? Document;
     
@@ -24,6 +24,7 @@ public class Tab : Button
     
         Project project = Workspace.CurrentProject;
         Position.X = project.ActiveDocuments.IndexOf(Document) * Width;
+        Position.Y = TabBar.BarPadding;
     
         Rectangle selectionArea = new()
         {

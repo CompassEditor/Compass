@@ -19,7 +19,6 @@ public abstract class Tool
     public virtual void RenderPreview() { }
     public virtual void OnActivated() { }
     public virtual void OnDeactivated() { }
-    public virtual bool HandlesSelection => false;
 
     internal static string GetToolImageDirectory() =>
         Path.Combine(AppContext.BaseDirectory, "resources", "images", "tools");

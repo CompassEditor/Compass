@@ -3,7 +3,6 @@ namespace Compass.MapEditor.Tools;
 public class RoomTool : Tool
 {
     public override string Name => "Rooms";
-    public override bool HandlesSelection => true;
 
     public override List<ToolChoice> GetChoices()
     {
@@ -11,9 +10,9 @@ public class RoomTool : Tool
         IEnumerable<Room> rooms;
 
         if (Scene.IsolateSelectedRooms)
-            rooms = Scene.MapDocument?.ActiveRooms.Where(room => !room.Filler) ?? [];
+            rooms = Scene.ActiveRooms.Where(room => !room.Filler);
         else
-            rooms = Scene.MapDocument?.Rooms.Where(room => !room.Filler) ?? [];
+            rooms = Scene.MapDocument.Rooms.Where(room => !room.Filler);
 
         foreach (Room room in rooms)
         {

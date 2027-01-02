@@ -11,7 +11,7 @@ public class ImageScene : Scene
     {
         MinimumZoom = -8
     };
-    public ImageScene(Tab tab, Document document) : base(tab, document)
+    public ImageScene(Document document) : base(document)
     {
         Image = Raylib.LoadTexture(document.FilePath);
     }
