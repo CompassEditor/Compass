@@ -20,7 +20,7 @@ public class Trigger : Object
 
         if (Selected)
         {
-            float zoom = 1 / Parent.Parent.CameraWrapper.Camera.Zoom;
+            float zoom = 1 / Scene.CameraWrapper.Camera.Zoom;
             Color fill = Theme.Instance.Accent;
             fill.A = 60;
 
@@ -61,7 +61,7 @@ public class Trigger : Object
         if (ShouldCull(center, textSize))
             return;
 
-        float zoom = Parent.Parent.CameraWrapper.Camera.Zoom;
+        float zoom = Scene.CameraWrapper.Camera.Zoom;
 
         if (zoom < 0.5)
         {
@@ -98,7 +98,7 @@ public class Trigger : Object
         };
 
         // Don't render the text if it's offscreen. It squeezes out a few more frames, especially in trigger-heavy rooms
-        return !Raylib.CheckCollisionRecs(textArea, Parent.Parent.GetVisibleArea());
+        return !Raylib.CheckCollisionRecs(textArea, Scene.GetVisibleArea());
     }
 
     public override void Create() { }

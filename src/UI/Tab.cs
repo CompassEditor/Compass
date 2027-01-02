@@ -6,15 +6,25 @@ namespace Compass.UI;
 public class Tab : Button
 {
     public const int Width = 220;
-    public Scene? Scene;
-    public string TabLabel = "Hello, World!";
     public bool Busy = false;
-
+    public Document? Document;
+    
     private bool Hovering = false;
+    
+    private bool IsSelected =>
+        Document is not null && Workspace.CurrentProject.SelectedDocument == Document;
+    
+    private string TabLabel =>
+        string.IsNullOrEmpty(Document?.FilePath) ? "New tab" : Path.GetFileName(Document.FilePath);
 
     public override void Update()
     {
-        Position.X = Program.Tabs.IndexOf(this) * Width;
+        if (Document is null)
+            return;
+    
+        Project project = Workspace.CurrentProject;
+        Position.X = project.ActiveDocuments.IndexOf(Document) * Width;
+    
         Rectangle selectionArea = new()
         {
             X = Position.X,
@@ -22,12 +32,12 @@ public class Tab : Button
             Width = Width,
             Height = TabBar.BarHeight
         };
-
+    
         if (IsClicked(selectionArea))
-            Program.SelectedTab = Program.Tabs.IndexOf(this);
-
+            project.SelectedDocument = Document;
+    
         Hovering = IsHovering(selectionArea);
-
+    
         TryInterceptMouseButtons();
         TryInterceptHover();
     }
@@ -42,7 +52,7 @@ public class Tab : Button
             Height = TabBar.BarHeight
         };
 
-        bool selected = Program.Tabs.IndexOf(this) == Program.SelectedTab;
+        bool selected = IsSelected;
 
         if (Hovering && !selected)
             Input.SetMouseCursor(MouseCursor.PointingHand);
@@ -69,7 +79,7 @@ public class Tab : Button
 
         Raylib.DrawTextEx(Program.Font, TabLabel, textPosition, Program.FontSize, Program.FontSpacing, Theme.Instance.Text);
 
-        if (Scene != null && Scene.HasUnsavedChanges)
+        if (Document is { HasUnsavedChanges: true })
             DrawCircle();
         else
             DrawX();
@@ -77,15 +87,6 @@ public class Tab : Button
         if (Busy)
             Program.DrawBusy((int)(Position.Y + TabBar.BarHeight));
     }
-
-    public void UpdateScene()
-    {
-        Scene?.UpdateDefaultKeybinds();
-        Scene?.Update();
-    }
-
-    public void RenderScene() =>
-        Scene?.Render();
 
     private void DrawCircle()
     {

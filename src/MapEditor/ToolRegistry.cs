@@ -11,7 +11,7 @@ public static class ToolRegistry
         scene => new EllipseTool { Scene = scene },
         scene => new PlacementTool { Scene = scene },
         scene => new SelectTool { Scene = scene },
-        scene => new RoomTool { Scene = scene },
+        scene => new RoomTool { Scene = scene }
     };
 
     public static void Register(Func<MapScene, Tool> factory) =>

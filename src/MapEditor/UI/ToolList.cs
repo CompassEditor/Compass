@@ -21,7 +21,7 @@ public class ToolList : Interactive
         Vector2 mousePosition = Raylib.GetMousePosition();
 
         Scale.X = ActionBar.BarWidth;
-        Scale.Y = Raylib.GetScreenWidth() - Position.Y;
+        Scale.Y = Raylib.GetScreenHeight() - Position.Y;
         Position.X = Raylib.GetScreenWidth() - Scale.X;
         Position.Y = TabBar.BarHeight + TabBar.BarPadding - 1;
 

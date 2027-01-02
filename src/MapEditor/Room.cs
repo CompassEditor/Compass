@@ -7,7 +7,7 @@ public class Room
 {
     public required Element Self;
     public required bool Filler;
-    public required MapScene Parent;
+    public required MapDocument Parent;
     public Vector2 Position { get; set
         {
             field = value;
@@ -67,6 +67,8 @@ public class Room
     };
 
     private Color Tint;
+    private MapScene MapScene =>
+        (Parent.Scene as MapScene)!;
 
     public void GenerateTint()
     {
@@ -172,10 +174,10 @@ public class Room
 
     public void Update()
     {
-        if (!Parent.IsolateSelectedRooms)
+        if (!MapScene.IsolateSelectedRooms)
             CalculateRoomSelection();
 
-        if (!Selected && !Raylib.CheckCollisionRecs(Bounds, Parent.GetVisibleArea()))
+        if (!Selected && !Raylib.CheckCollisionRecs(Bounds, MapScene.GetVisibleArea()))
         {
             UnloadLOD();
             UnloadIfOffscreenTooLong();
@@ -185,7 +187,7 @@ public class Room
         LastVisibleTime = Raylib.GetTime();
         ResourcesUnloaded = false;
 
-        float zoom = Parent.CameraWrapper.Camera.Zoom;
+        float zoom = (Parent.Scene as MapScene)!.CameraWrapper.Camera.Zoom;
         if (zoom < SwitchToLODZoom && zoom > DisableRenderingZoom && LOD == null)
             GenerateLOD();
 
@@ -254,7 +256,7 @@ public class Room
     {
         Vector2 mouseWorldPosition = Raylib.GetScreenToWorld2D(
             Raylib.GetMousePosition(),
-            Parent.CameraWrapper.Camera
+            MapScene.CameraWrapper.Camera
         );
 
         if (!Input.IsMouseButtonPressed(MouseButton.Left) ||
@@ -283,12 +285,12 @@ public class Room
         Raylib.DrawRectangleRec(Bounds, Theme.Instance.Canvas);
         Raylib.DrawRectangleRec(Bounds, GetBaseColour());
 
-        float zoom = Parent.CameraWrapper.Camera.Zoom;
+        float zoom = MapScene.CameraWrapper.Camera.Zoom;
         if (zoom > DisableRenderingZoom || Selected)
             RenderObjects();
 
-        Vector2 nameShadowPosition = Position + (new Vector2(6f, 7f) / Parent.CameraWrapper.Camera.Zoom);
-        Vector2 namePosition = Position + new Vector2(6f / Parent.CameraWrapper.Camera.Zoom);
+        Vector2 nameShadowPosition = Position + (new Vector2(6f, 7f) / MapScene.CameraWrapper.Camera.Zoom);
+        Vector2 namePosition = Position + new Vector2(6f / MapScene.CameraWrapper.Camera.Zoom);
 
         if (zoom > DisableLabelRenderingZoom)
         {
@@ -296,8 +298,8 @@ public class Room
                 Program.Font,
                 Name,
                 nameShadowPosition,
-                Program.FontSize / Parent.CameraWrapper.Camera.Zoom,
-                Program.FontSpacing / Parent.CameraWrapper.Camera.Zoom,
+                Program.FontSize / MapScene.CameraWrapper.Camera.Zoom,
+                Program.FontSpacing / MapScene.CameraWrapper.Camera.Zoom,
                 new Color(0, 0, 0, 150)
             );
 
@@ -305,16 +307,16 @@ public class Room
                 Program.Font,
                 Name,
                 namePosition,
-                Program.FontSize / Parent.CameraWrapper.Camera.Zoom,
-                Program.FontSpacing / Parent.CameraWrapper.Camera.Zoom,
+                Program.FontSize / MapScene.CameraWrapper.Camera.Zoom,
+                Program.FontSpacing / MapScene.CameraWrapper.Camera.Zoom,
                 GetTextColour()
             );
         }
 
-        float outlineThickness = Selected && !Parent.IsolateSelectedRooms ? 3.5f : 1f;
-        float blackOutlineThickness = Selected && !Parent.IsolateSelectedRooms ? 1f : 0f;
-        Raylib.DrawRectangleLinesEx(Bounds, outlineThickness / Parent.CameraWrapper.Camera.Zoom, GetOutlineColour());
-        Raylib.DrawRectangleLinesEx(Bounds, blackOutlineThickness / Parent.CameraWrapper.Camera.Zoom, Theme.Instance.BlackAccent);
+        float outlineThickness = Selected && !MapScene.IsolateSelectedRooms ? 3.5f : 1f;
+        float blackOutlineThickness = Selected && !MapScene.IsolateSelectedRooms ? 1f : 0f;
+        Raylib.DrawRectangleLinesEx(Bounds, outlineThickness / MapScene.CameraWrapper.Camera.Zoom, GetOutlineColour());
+        Raylib.DrawRectangleLinesEx(Bounds, blackOutlineThickness / MapScene.CameraWrapper.Camera.Zoom, Theme.Instance.BlackAccent);
     }
 
     private void RenderObjects()
@@ -332,14 +334,14 @@ public class Room
     }
 
     public bool UseLOD() =>
-        Parent.CameraWrapper.Camera.Zoom < SwitchToLODZoom && !Selected;
+        MapScene.CameraWrapper.Camera.Zoom < SwitchToLODZoom && !Selected;
 
     public void DrawSilhouette()
     {
         if (Filler)
             Raylib.DrawRectangleRec(Bounds, GetSilhouetteColour());
         else
-            Raylib.DrawRectangleLinesEx(Bounds, 1 / Parent.CameraWrapper.Camera.Zoom, GetSilhouetteColour());
+            Raylib.DrawRectangleLinesEx(Bounds, 1 / MapScene.CameraWrapper.Camera.Zoom, GetSilhouetteColour());
     }
 
     private Color GetBaseColour()
@@ -358,7 +360,7 @@ public class Room
 
     private Color GetOutlineColour()
     {
-        Camera2D camera = Parent.CameraWrapper.Camera;
+        Camera2D camera = MapScene.CameraWrapper.Camera;
         Vector2 screenPosition = Raylib.GetWorldToScreen2D(Position, camera);
 
         Rectangle rect = new()
@@ -370,7 +372,7 @@ public class Room
         };
 
         bool hovering = Input.IsHovering(rect);
-        if (Selected && (!Parent.IsolateSelectedRooms || hovering))
+        if (Selected && (!MapScene.IsolateSelectedRooms || hovering))
             return Filler ? Color.Yellow : Color.White;
 
         if (Filler)

@@ -6,16 +6,10 @@ namespace Compass;
 
 public abstract class Scene
 {
-    public Tab Tab;
-    public string FilePath;
+    public Document Document { get; private set; }
     public abstract void Update();
     public abstract void Render();
-    public abstract void SetTabLabel();
     public abstract void Destroy();
-
-    public EditHistory History = new();
-    public bool HasUnsavedChanges =>
-        History.IsDirty;
 
     public static Shader BackgroundShader;
     public static int ZoomLoc;
@@ -24,11 +18,8 @@ public abstract class Scene
     public static int TimeLoc;
     public static int LightModeLoc;
 
-    public Scene(Tab tab, string path)
-    {
-        (Tab, FilePath) = (tab, path);
-        tab.Scene = this;
-    }
+    public Scene(Tab tab, Document document) =>
+        Document = document;
 
     public void UpdateDefaultKeybinds()
     {
@@ -40,18 +31,18 @@ public abstract class Scene
     {
         if (Raylib.IsKeyPressed(KeyboardKey.Z))
         {
-            if (!History.CanUndo)
+            if (!Document.History.CanUndo)
                 Toast.CreateToast(Toast.ToastType.Bad, "End of history");
             else
-                History.Undo();
+                Document.History.Undo();
         }
 
         if (Raylib.IsKeyPressed(KeyboardKey.Y))
         {
-            if (!History.CanRedo)
+            if (!Document.History.CanRedo)
                 Toast.CreateToast(Toast.ToastType.Bad, "Beginning of history");
             else
-                History.Redo();
+                Document.History.Redo();
         }
     }
 

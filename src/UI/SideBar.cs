@@ -10,7 +10,7 @@ public class SideBar : Interactive
     public static int BarWidth =>
         Visible ? RealBarWidth : 0;
     private bool Adjusting = false;
-    public static bool Visible = false;
+    public static bool Visible = true;
     public SideBar()
     {
         AddChild(new ActionBar());

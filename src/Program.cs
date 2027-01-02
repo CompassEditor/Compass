@@ -23,9 +23,6 @@ public static class Program
     public static Font Font;
     public static Font LargeFont;
 
-    public static List<Tab> Tabs = new();
-    public static int SelectedTab = 0;
-
     public static bool FirstTimeUser = false;
 
     public static Mode? ActiveMode;

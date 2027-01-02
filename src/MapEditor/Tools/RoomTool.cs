@@ -11,9 +11,9 @@ public class RoomTool : Tool
         IEnumerable<Room> rooms;
 
         if (Scene.IsolateSelectedRooms)
-            rooms = Scene.ActiveRooms.Where(room => !room.Filler);
+            rooms = Scene.MapDocument?.ActiveRooms.Where(room => !room.Filler) ?? [];
         else
-            rooms = Scene.Rooms.Where(room => !room.Filler);
+            rooms = Scene.MapDocument?.Rooms.Where(room => !room.Filler) ?? [];
 
         foreach (Room room in rooms)
         {

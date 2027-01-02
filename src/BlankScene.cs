@@ -6,7 +6,7 @@ namespace Compass;
 
 public class BlankScene : Scene
 {
-    public BlankScene(Tab tab, string path) : base(tab, path) { }
+    public BlankScene(Tab tab, Document document) : base(tab, document) { }
 
     private const string Label = "Compass";
     private const string Tip = "Press Ctrl+O to open a file";
@@ -29,6 +29,5 @@ public class BlankScene : Scene
         Raylib.DrawTextEx(Program.LargeFont, Tip, tipPosition, TipFontSize, Program.FontSpacing, new Color(100, 100, 108, 120));
     }
     public override void Update() { }
-    public override void SetTabLabel() { }
     public override void Destroy() { }
 }

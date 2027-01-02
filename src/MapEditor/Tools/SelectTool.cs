@@ -52,9 +52,9 @@ public class SelectTool : Tool
 
     public override void Update()
     {
-        if (Input.IsMouseButtonReleased(MouseButton.Left) || !OldActiveRooms.SequenceEqual(Scene.ActiveRooms))
+        if (Input.IsMouseButtonReleased(MouseButton.Left) || !OldActiveRooms.SequenceEqual(Scene.MapDocument?.ActiveRooms ?? []))
         {
-            OldActiveRooms = Scene.ActiveRooms.ToArray();
+            OldActiveRooms = Scene.MapDocument?.ActiveRooms.ToArray() ?? [];
             ClearSelectedObjects();
         }
 
@@ -88,7 +88,7 @@ public class SelectTool : Tool
                 Height = MathF.Abs(SelectRegionEnd.Y - SelectRegionStart.Y)
             };
 
-            foreach (Room room in Scene.ActiveRooms)
+            foreach (Room room in Scene.MapDocument?.ActiveRooms ?? [])
             {
                 Rectangle rect2 = rect;
                 rect2.X -= room.Position.X;

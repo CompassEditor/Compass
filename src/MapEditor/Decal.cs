@@ -31,7 +31,7 @@ public class Decal : Object
 
     private void DrawSelection()
     {
-        float zoom = 1 / Parent.Parent.CameraWrapper.Camera.Zoom;
+        float zoom = 1 / Scene.CameraWrapper.Camera.Zoom;
         Color fill = Theme.Instance.Accent;
         fill.A = 60;
 

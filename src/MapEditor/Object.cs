@@ -15,4 +15,7 @@ public abstract class Object
     public abstract void Render();
     public virtual Rectangle SelectionBounds =>
         new(Position.X, Position.Y, Dimensions.X, Dimensions.Y);
+
+    public MapScene Scene =>
+        (Parent.Parent.Scene as MapScene)!;
 }

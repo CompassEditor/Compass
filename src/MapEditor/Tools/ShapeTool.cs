@@ -72,8 +72,8 @@ public abstract class ShapeTool : Tool
 
     private List<Room> GetTargetRooms()
     {
-        if (Scene.ActiveRooms.Count > 0)
-            return Scene.ActiveRooms.Where(room => !room.Filler).ToList();
+        if (Scene.MapDocument?.ActiveRooms.Count > 0)
+            return Scene.MapDocument?.ActiveRooms.Where(room => !room.Filler).ToList() ?? [];
 
         return new();
     }
@@ -103,7 +103,7 @@ public abstract class ShapeTool : Tool
             .ToList();
 
         if (operations.Count > 0)
-            Scene.History.Push(new CompoundOperation(operations));
+            Scene.Document.History.Push(new CompoundOperation(operations));
     }
 
     private IEditOperation? CreateRoomOperation(Room room, List<TilePosition> worldTiles, char tile)

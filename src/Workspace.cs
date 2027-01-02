@@ -11,13 +11,12 @@ using Raylib_cs;
 
 namespace Compass;
 
-public class Session : Mode
+public sealed class Workspace : Mode
 {
-    public List<User> Users = new();
-    public User PrimaryUser;
-
-    public Session()
-    {
+    public static Project CurrentProject = new();
+    public PresenceTracker Tracker;
+    public Workspace()
+    {   
         // Be a tidy kiwi
         Raylib.UnloadFont(Program.Font);
         Raylib.UnloadFont(Program.LargeFont);
@@ -31,7 +30,7 @@ public class Session : Mode
 
         UIBuild.BuildEssentials();
 
-        PrimaryUser = new() { IsPrimaryUser = true };
+        Tracker = new();
 
         Scene.GetShaderUniforms();
     }
@@ -50,16 +49,19 @@ public class Session : Mode
         SetToastPositionToSidebar();
 
         UpdateKeybinds();
-        EnsureTabsAreOk();
-
+        EnsureDocumentIsOpen();
+        
         Interactive.Root?.Update();
         Scene.SetUniformsToDefault();
-        Program.Tabs[Program.SelectedTab].UpdateScene();
+        
+        Scene? scene = CurrentProject.SelectedDocument?.Scene;
+        scene?.UpdateDefaultKeybinds();
+        scene?.Update();
     }
 
     public override void Render()
     {
-        Program.Tabs[Program.SelectedTab].RenderScene();
+        CurrentProject.SelectedDocument?.Scene?.Render();
         Interactive.Root?.Render();
 
 #if DEBUG
@@ -73,24 +75,13 @@ public class Session : Mode
         // ideally Compass should backup any non-saved files in ~/.local/share/CompassEditor/cache, or whatever the alternative is on windows
     }
 
-    private void UpdateKeybinds()
+    private static void UpdateKeybinds()
     {
         if (Raylib.IsKeyPressed(KeyboardKey.O) && Raylib.IsKeyDown(KeyboardKey.LeftControl))
             OpenFile();
 
         if (Raylib.IsKeyPressed(KeyboardKey.W) && Raylib.IsKeyDown(KeyboardKey.LeftControl))
-        {
-            Tab tab = Program.Tabs[Program.SelectedTab];
-            tab.Scene?.Destroy();
-            tab.Parent?.Children.Remove(Program.Tabs[Program.SelectedTab]);
-
-            Program.Tabs.Remove(tab);
-
-            // This ensures the GC immediately collects garbage. Tests showed that it doesn't immediately
-            // clean up even if hundreds of tabs were closed in quick succession. Keeps my RAM happy!
-            GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
-            GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
-        }
+            CloseSelectedDocument();
 
         if (Raylib.IsKeyPressed(KeyboardKey.F5) && Raylib.IsKeyDown(KeyboardKey.LeftControl))
         {
@@ -100,17 +91,23 @@ public class Session : Mode
         }
     }
 
-    private void EnsureTabsAreOk()
+    private static void CloseSelectedDocument()
     {
-        if (Program.Tabs.Count == 0)
-        {
-            Tab tab = TabBar.Instance!.NewTab();
-            BlankScene scene = new(tab, string.Empty);
-            Program.Tabs.Add(tab);
-        }
+        if (CurrentProject.SelectedDocument is not Document document)
+            return;
+    
+        CurrentProject.Close(document);
+    
+        // This ensures the GC immediately collects garbage. Tests showed that it doesn't immediately
+        // clean up even if hundreds of tabs were closed in quick succession. Keeps my RAM happy!
+        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+    }
 
-        if (Program.Tabs.Count <= Program.SelectedTab)
-            Program.SelectedTab = 0; // fallback, in case something goes horribly wrong! (blame Dax's shoddy programming)
+    private static void EnsureDocumentIsOpen()
+    {
+        if (CurrentProject.SelectedDocument is null)
+            CurrentProject.Show(new Document(CurrentProject, string.Empty));
     }
 
     private static void SetToastPositionToSidebar()
@@ -129,24 +126,7 @@ public class Session : Mode
         if (!result.IsOk)
             return;
 
-        string path = result.Path;
-
-        Tab tab = TabBar.Instance!.NewTab();
-        if (TryCreateScene(tab, path) is not null)
-        {
-            Program.Tabs.Add(tab);
-            Program.SelectedTab = Program.Tabs.IndexOf(tab);
-        } else
-        {
-            Toast.CreateToast(Toast.ToastType.Bad, $"Unsupported file format: {Path.GetExtension(path).ToLowerInvariant()}");
-        }
+        if (Document.TryOpenDocument(result.Path) is null)
+            Toast.CreateToast(Toast.ToastType.Bad, $"Unsupported file format: {Path.GetExtension(result.Path)}");
     }
-
-    private static Scene? TryCreateScene(Tab tab, string path) =>
-        Path.GetExtension(path).ToLowerInvariant() switch
-        {
-            ".bin" => new MapScene(tab, path),
-            ".png" => new ImageScene(tab, path),
-            _ => null
-        };
 }

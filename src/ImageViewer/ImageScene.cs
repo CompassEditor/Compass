@@ -11,14 +11,11 @@ public class ImageScene : Scene
     {
         MinimumZoom = -8
     };
-    public ImageScene(Tab tab, string path) : base(tab, path)
+    public ImageScene(Tab tab, Document document) : base(tab, document)
     {
-        SetTabLabel();
-        Image = Raylib.LoadTexture(path);
+        Image = Raylib.LoadTexture(document.FilePath);
     }
-
-    public override void SetTabLabel() =>
-        Tab?.TabLabel = Path.GetFileName(FilePath);
+    
     public override void Update()
     {
         CameraWrapper.Update(this);

@@ -33,6 +33,6 @@ public class Greeter : Mode
 
     public override void EndMode()
     {
-        Program.GoToMode<Session>();
+        Program.GoToMode<Workspace>();
     }
 }
