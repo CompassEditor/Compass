@@ -56,6 +56,8 @@ public static class Input
 
     public static float GetMouseWheelMove() =>
         ScrollConsumed ? 0f : Raylib.GetMouseWheelMove();
+    public static Vector2 GetMouseWheelMoveV() =>
+        ScrollConsumed ? Vector2.Zero : Raylib.GetMouseWheelMoveV();
     public static void ConsumeMouseWheel() =>
         ScrollConsumed = true;
 

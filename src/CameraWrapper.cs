@@ -27,7 +27,7 @@ public class CameraWrapper
         Vector2 screenCenter = Raylib.GetScreenCenter();
         Camera.Offset = screenCenter;
 
-        float scroll = Input.GetMouseWheelMove();
+        float scroll = Input.GetMouseWheelMoveV().Y;
 
         float previousZoom = Camera.Zoom;
 
@@ -53,7 +53,7 @@ public class CameraWrapper
 
         if (Raylib.IsMouseButtonReleased(MouseButton.Right))
         {
-            Raylib.EnableCursor();
+            Raylib.ShowCursor();
             Raylib.SetMousePosition((int)MousePosOnPan.X, (int)MousePosOnPan.Y);
 
             TryPanning = false;
@@ -63,7 +63,7 @@ public class CameraWrapper
         if (TryPanning &&
             Vector2.Distance(MousePosOnPan, Raylib.GetMousePosition()) > 12)
         {
-            Raylib.DisableCursor();
+            Raylib.HideCursor();
             TryPanning = false;
             Panning = true;
         }
@@ -71,7 +71,7 @@ public class CameraWrapper
         if (Panning)
         {
             // Should be using double vectors, since large maps (such as 9D) can start to have a jittery camera otherwise
-            DVector2 offset = -Raylib.GetMouseDelta() / Camera.Zoom * 2f;
+            DVector2 offset = -Raylib.GetMouseDelta() / Camera.Zoom;
             Target += offset;
             Camera.Target = (Vector2)Target;
             Raylib.SetMousePosition((int)MousePosOnPan.X, (int)MousePosOnPan.Y);
