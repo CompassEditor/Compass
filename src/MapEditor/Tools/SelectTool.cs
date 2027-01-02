@@ -6,6 +6,9 @@ namespace Compass.MapEditor.Tools;
 
 public class SelectTool : Tool
 {
+    private static readonly string ShaderPath = Path.Combine(AppContext.BaseDirectory, "resources", "shaders", "selection.fs");
+    private static readonly Shader Shader = Raylib.LoadShader(null, ShaderPath);
+    private static readonly int TimeLoc = Raylib.GetShaderLocation(Shader, "time");
     private record SelectToolChoice(ToolChoice Choice, Func<Object, bool> CheckLegality);
 
     private List<SelectToolChoice> SelectToolChoices = new()
@@ -16,12 +19,12 @@ public class SelectTool : Tool
         new(new("Foreground Decals", "fg-decals"), obj => obj is Decal { IsForeground: true }),
         new(new("Background Decals", "bg-decals"), obj => obj is Decal { IsForeground: false }),
     };
-    
+
     public override string Name => "Select";
     private string SelectTypeID = "all-objs";
     public SelectTool() =>
         Icon = Raylib.LoadTexture(Path.Combine(GetToolImageDirectory(), "select.png"));
-    
+
     public override void SetChoice(string ID) =>
         SelectTypeID = ID;
 
@@ -147,7 +150,11 @@ public class SelectTool : Tool
         filler.A = 50;
 
         Raylib.DrawRectangleRounded(rect, fillRoundness, 12, filler);
+
+        Raylib.SetShaderValue(Shader, TimeLoc, (float)Raylib.GetTime(), ShaderUniformDataType.Float);
+        Raylib.BeginShaderMode(Shader);
         Raylib.DrawRectangleRoundedLinesEx(outlineRect, outlineRoundness, 12, lineThickness, Theme.Instance.Accent);
+        Raylib.EndShaderMode();
 
         Rlgl.PopMatrix();
     }
